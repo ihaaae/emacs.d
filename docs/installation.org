@@ -1,0 +1,119 @@
+* Installation
+The current release requires Emacs 30 or later. If you use an older version, see “Support legacy Emacs versions” in the [[file:../README.org][README]].
+
+Before you start, move any existing =~/.emacs= and =~/.emacs.d= to a backup location. =~= stands for your [[https://en.wikipedia.org/wiki/Home_directory][home directory]].
+
+** Install packages from remote repository (RECOMMENDED)
+There are two ways to install this setup (I recommend the first way):
+
+First way is to download [[https://github.com/redguardtoo/emacs.d/archive/master.zip][latest setup]] and extract its content into =~/.emacs.d=, OR run command =cd ~; git clone https://github.com/redguardtoo/emacs.d.git .emacs.d= in shell.
+
+Second way is to use [[https://github.com/redguardtoo/emacs.d/archive/stable.zip][stable setup]], or run command =cd ~; git clone https://github.com/redguardtoo/emacs.d.git .emacs.d; cd .emacs.d; git reset --hard stable= in shell.
+
+By default, packages are installed automatically during Emacs startup.
+
+Someone reported that package repository [[http://melpa.org]] is not responsive in China.
+
+No worries. You could answer "YES" to the question "Switch to faster package repositories in China temporarily?" after firing Emacs. Please note after startup you could change variable =package-archives= in =init-elpa.el= to permanently switch to Chinese repositories.
+** Install packages from stable local repository (OPTIONAL)
+For offline installation, download both archives on a computer with internet access and transfer them to the target computer. For older Emacs versions, substitute the two archives listed in the README.
+
+- Download [[https://github.com/redguardtoo/emacs.d/archive/stable.zip]]
+- Extract its content into empty directory =~/.emacs.d=
+- Download [[https://github.com/redguardtoo/myelpa/archive/stable.zip]]
+- Extract the contents of the second archive into =~/myelpa/=.
+- Check that =~/myelpa/archive-contents= exists.
+- Uncomment the line containing "myelpa" in =lisp/init-elpa.el=.
+- Start Emacs now!
+
+Now you are using local package repository =~/myelpa=.
+
+You can switch to online repositories like http://elpa.gnu.org or http://melpa.org by modifying =lisp/init-elpa.el=.
+** Install everything in one step (OPTIONAL)
+Download content of [[https://github.com/redguardtoo/my-emacs.d-snapshot]] into =~/.emacs.d=. That's it.
+
+It's not recommended for daily usage because the third party packages are not optimized for latest Emacs.
+** Third party programs (OPTIONAL)
+*** Install
+Most command line programs can be installed through =default package manager=.
+
+=Default package manager= could be:
+- [[https://github.com/transcode-open/apt-cyg][apt-cyg]] at Cygwin
+- package manager of [[https://www.msys2.org/docs/package-management/][MSYS2]]
+- [[https://github.com/mxcl/homebrew][homebrew]] at macOS
+- any package manager at Linux (=apt= on Debian/Ubuntu, =yum= on Redhat, =pacman= on Arch, =emerge= on Gentoo ...)
+
+Some package managers allow you to install the program for current user. For example, python package manager =pip= has the option "[[https://packaging.python.org/tutorials/installing-packages/][--user]]".
+*** List of command line programs
+These programs are *OPTIONAL*.
+
+Please ignore error message related to command line programs. For example, if =aspell= and =hunspell= are not installed, you can ignore all the flyspell error messages.
+**** fortune-zh or fortune
+Show ancient Chinese poem or quotes from random sources. Please note you can't install =fortune-zh= through [[https://brew.sh/][homebrew]] on macOS.
+
+But there is a simple workaround:
+- Install fortune
+- Download =fortune-zh= code from [[https://github.com/debiancn/fortune-zh]]
+- Extract code and run =make= in its folder
+- copy data files and the script named =fortune-zh= into corresponding folders which =fortune= is using. You may need edit the file =fortune-zh= before copying
+**** aspell or hunspell
+- Required by =flyspell=
+**** divsvgm
+- Required by =M-x org-latex-preview=
+**** latex
+- Required by =M-x org-latex-preview=
+- Run =brew install --cask mactex= on macOS
+- Run =apt install texlive-full= or =apt install texlive-latex-base texlive-fonts-recommended texlive-latex-extra texlive-science cm-super= on Debian/Ubuntu Linux
+**** identify from [[http://www.imagemagick.org/][ImageMagick]]
+- Required by =org-mode= to export org file to odt containing images
+**** zip and unzip
+- Required by =org-mode= to export org file to odt file
+**** xsel or xclip
+- Required by my clipboard command =copy-to-x-clipboard= and =paste-from-x-clipboard= under Linux
+**** [[http://www.cmake.org][CMake]]
+- Required by =cpputils-cmake=
+- Please use [[http://www.cmake.org/Wiki/CMake_FAQ][out-of-source build tree]] when using CMake
+**** [[http://clang.llvm.org][Clang]]
+- Required by =cpputils-cmake=, =company-clang= from [[https://github.com/company-mode/company-mode][company-mode]]
+- If you use =cpputils-cmake= and =cmake=, =cpputils-cmake= will do all the setup for you. You need not read next item! But please spend *a few minutes to learn the basics of cmake*! There is a one minute step-by-step-guide in [[https://github.com/redguardtoo/cpputils-cmake][README of cpputils-cmake]] to teach you how to use cmake.
+- If you use =company-clang=, add =(setq company-clang-arguments '("-I/example1/dir" "-I/example2/dir"))= into =init.el=
+**** Pandoc
+- Required by =markdown-preview= from =markdown-mode=
+**** [[https://ctags.io/][Universal Ctags (recommended)]] or [[http://ctags.sourceforge.net][Exuberant CTags]]
+- It creates tags file for code navigation and code completion
+- Required by many tags related packages
+- See [[http://redguardtoo.github.io/?p=1057][How to use ctags in Emacs effectively]]
+**** LibreOffice
+- Only its executable =soffice= is used for converting odt file into doc/pdf
+- Conversion happens automatically when exporting org-mode to odt
+- The conversion command is defined in variable =org-export-odt-convert-processes=
+**** js-beautify
+- Beautify javascript code
+- Install [[http://pip.readthedocs.org/en/stable/installing/][pip]] through OS package manager, then =pip install jsbeautifier=
+**** aider
+- AI pair programming in your terminal. It's required by [[https://github.com/tninja/aider.el][aider.el]]
+- Install [[http://pip.readthedocs.org/en/stable/installing/][pip]] through OS package manager, then =pip install aider-install && aider-install=
+- See [[https://aider.chat/docs/llms/ollama.html]] on how to set it up on ollama
+**** StarDict dictionaries
+- Cli program is not needed
+- Required by =stardict.el=
+- Run =curl http://pkgs.fedoraproject.org/repo/pkgs/stardict-dic/stardict-dictd_www.dict.org_wn-2.4.2.tar.bz2/f164dcb24b1084e1cfa2b1cb63d590e6/stardict-dictd_www.dict.org_wn-2.4.2.tar.bz2 | tar jx -C ~/.stardict/dic= and =curl https://src.fedoraproject.org/repo/pkgs/stardict-dic/stardict-langdao-ec-gb-2.4.2.tar.bz2/41a71f5b3952709746dd7e52cf155b8b/stardict-langdao-ec-gb-2.4.2.tar.bz2 | tar jx -C ~/.stardict/dic= to install English dictionaries
+**** [[https://github.com/BurntSushi/ripgrep][ripgrep]]
+- Optionally used by =M-x fastctags-grep= to search text in files
+- Run =curl https://sh.rustup.rs -sSf | sh= in shell to install [[https://www.rust-lang.org/][Rust]] then =cargo install ripgrep=
+- Tweak environment variable =PATH= so Emacs can find ripgrep
+**** [[http://www.sbcl.org/][sbcl]]
+- Required by [[https://common-lisp.net/project/slime/][SLIME: The Superior Lisp Interaction Mode for Emacs]]
+**** ffmpeg
+- Some dired commands use ffmpeg to process video/audio
+**** [[https://github.com/koalaman/shellcheck][shellcheck]]
+- Check syntax of shell script
+- Required by =flymake= and =flycheck=
+**** [[https://mkvtoolnix.download/][mkvtoolnix]]
+- Used by hydra in dired buffer
+**** [[https://pdfgrep.org/][pdfgrep]]
+- Used by =my-pdfgrep-in-directory=
+**** [[https://github.com/psf/black][black]]
+Python formatter used by [[https://github.com/radian-software/apheleia][apheleia-mode]] which is not enabled by default.
+**** [[https://github.com/ast-grep/ast-grep][ast-grep]]
+Ast-grep(sg) is a CLI tool for code structural search, lint, and rewriting.
