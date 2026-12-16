@@ -1,0 +1,34 @@
+* Tutorial (OPTIONAL)
+Knowledge of Linux/Unix is required. At least you need know the meanings of "environment variable", "shell", "stdin", "stdout", "man", "info".
+** Quickstart
+*** Step 1, learn basics
+At minimum you need know how Emacs interacts with other command line programs,
+- What is [[https://en.wikipedia.org/wiki/Environment_variable][Environment Variable]]
+- What is [[https://en.wikipedia.org/wiki/Pipeline_(Unix)][Pipeline (Unix)]], [[https://en.wikipedia.org/wiki/Standard_streams][Standard Streams]]
+
+*** Step 2, read official tutorial
+Press =C-h t= in Emacs ("C" means Ctrl key, "M" means Alt key) to read bundled tutorial.
+
+At minimum, you need learn:
+- How to move cursor
+- =C-h v= to describe variable
+- =C-h f= to describe function
+- =C-h k= to describe command key binding
+*** Step 3, know org-mode basics
+[[http://orgmode.org/][Org-mode]] is for notes-keeping and planning.
+
+Please watch [[https://www.youtube.com/watch?v=oJTwQvgfgMM][Emacs Org-mode - a system for note-taking and project planning]].
+*** Step 4, start from a real world problem
+You can visit [[http://www.emacswiki.org/emacs/][EmacsWiki]] for the solution. Newbies can ask for help at [[http://www.reddit.com/r/emacs/]].
+*** Step 5 (optional), improve your shell/cli skills
+You could read free books/guides at [[https://tldp.org/][The Linux Documentation Project]].
+** Evil-mode tutorial
+Required for vim user,
+- Must read [[http://superuser.com/questions/246487/how-to-use-vimtutor][vimtutor]].
+- Optionally read [[https://evil.readthedocs.io/en/latest/index.html]]
+** Methodology
+See [[https://github.com/redguardtoo/mastering-emacs-in-one-year-guide][Master Emacs in One Year]].
+
+The tutorials I recommended have enough information about commands.
+
+Besides, "[[http://redguardtoo.github.io/posts/how-to-be-extremely-efficient-in-emacs.html][How to be extremely efficient in Emacs]]" lists my frequently used commands.

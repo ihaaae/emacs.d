@@ -13,84 +13,22 @@
 
 * Table of Content                                                              :noexport:TOC:
 - [[#a-fast-and-robust-emacs-setup][A fast and robust Emacs setup]]
-- [[#checklist][Checklist]]
-- [[#tutorial-optional][Tutorial (OPTIONAL)]]
-  - [[#quickstart][Quickstart]]
-  - [[#evil-mode-tutorial][Evil-mode tutorial]]
-  - [[#methodology][Methodology]]
 - [[#usage][Usage]]
   - [[#quick-start][Quick start]]
-  - [[#better-runtime-performance][Better runtime performance]]
   - [[#key-bindings][Key bindings]]
 - [[#tips][Tips]]
 
-* Checklist
-- Emacs 30 or higher version is required
-- Please read FAQ to disable [[http://www.vim.org][Vim]] key bindings
-- Please read section "Key bindings" to learn key bindings
-- Windows users had better download the version with dependencies bundled. For example, download "emacs-29.1-x86_64.zip" instead of "emacs-29.1-x86_64-no-deps.zip"
-- Unstable packages from [[http://melpa.org][MELPA]] are *invisible* but stable packages from [[https://stable.melpa.org][MELPA Stable]] are visible. Please modify variable =melpa-include-packages= in =lisp/init-elpa.el= to install unstable packages
-- Other issues are covered in FAQ
-* Tutorial (OPTIONAL)
-Knowledge of Linux/Unix is required. At least you need know the meanings of "environment variable", "shell", "stdin", "stdout", "man", "info".
-** Quickstart
-*** Step 1, learn basics
-At minimum you need know how Emacs interacts with other command line programs,
-- What is [[https://en.wikipedia.org/wiki/Environment_variable][Environment Variable]]
-- What is [[https://en.wikipedia.org/wiki/Pipeline_(Unix)][Pipeline (Unix)]], [[https://en.wikipedia.org/wiki/Standard_streams][Standard Streams]]
-
-*** Step 2, read official tutorial
-Press =C-h t= in Emacs ("C" means Ctrl key, "M" means Alt key) to read bundled tutorial.
-
-At minimum, you need learn:
-- How to move cursor
-- =C-h v= to describe variable
-- =C-h f= to describe function
-- =C-h k= to describe command key binding
-*** Step 3, know org-mode basics
-[[http://orgmode.org/][Org-mode]] is for notes-keeping and planning.
-
-Please watch [[https://www.youtube.com/watch?v=oJTwQvgfgMM][Emacs Org-mode - a system for note-taking and project planning]].
-*** Step 4, start from a real world problem
-You can visit [[http://www.emacswiki.org/emacs/][EmacsWiki]] for the solution. Newbies can ask for help at [[http://www.reddit.com/r/emacs/]].
-*** Step 5 (optional), improve your shell/cli skills
-You could read free books/guides at [[https://tldp.org/][The Linux Documentation Project]].
-** Evil-mode tutorial
-Required for vim user,
-- Must read [[http://superuser.com/questions/246487/how-to-use-vimtutor][vimtutor]].
-- Optionally read [[https://evil.readthedocs.io/en/latest/index.html]]
-** Methodology
-See [[https://github.com/redguardtoo/mastering-emacs-in-one-year-guide][Master Emacs in One Year]].
 * Usage
 Original configuration from Emacs or third party packages are respected.
 
 ** Quick start
-On Windows, you need install Cygwin which provides command line programs to Emacs. Cygwin could be installed on any hard drive but it's highly recommended don't change it relative path to the root driver.
-
-Install Ctags (Universal Ctags is better. Exuberant Ctags is fine). On Windows, you could install Ctags through Cygwin.
-
 Run =M-x fastctags-find-tag-at-point= from =fastctags= to navigate code. It uses tags files created by ctags. Tags file will be automatically created/update when you start using =fastctags=.
 
 Run =M-x fastctags-grep= to search text (grep) in project. Project root is automatically detected.
 
-Run =M-x find-file-in-project-by-selected= from =find-file-in-project= to find file in project. Project root is automatically detected. You can also add one line setup in =.emacs= like =(setq ffip-project-root "~/proj1/")=.
+Run =M-x find-file-in-project-by-selected= from =find-file-in-project= to find file in project. Project root is automatically detected.
 
 Code auto-completion works out of box by using tags file created by Ctags.
-
-Please [[https://en.wikipedia.org/wiki/Grep][grep]] in the directory =~/.emacs.d/lisp= if you have any further questions on setup.
-** Better runtime performance
-*** Why opening file is slow
-Insert below code into =~/.custom.el=, replace "/home/user1/your-file-path" with the file you want to open,
-#+begin_src elisp
-(defun profile-open-file ()
-  (interactive)
-  (profiler-start 'cpu)
-  (find-file "/home/user1/your-file-path")
-  (profiler-report)
-  (profiler-stop))
-#+end_src
-
-Run =M-x profile-open-file= and read the report.
 ** Key bindings
 Don't memorize any key binding. Try =M-x any-command-in-emacs= and hint for its key binding is displayed.
 
@@ -98,14 +36,10 @@ Most key bindings are defined in =lisp/init-evil.el=, a few key in =lisp/init-hy
 
 Press =C-c C-y= anywhere to bring up default hydra menu.
 
-The tutorials I recommended have enough information about commands.
-
-Besides, "[[http://redguardtoo.github.io/posts/how-to-be-extremely-efficient-in-emacs.html][How to be extremely efficient in Emacs]]" lists my frequently used commands.
-
 Press =kj= to escape from =evil-insert-state= and everything else in Emacs. It's much more efficient than =ESC= in Vim or =C-g= in Emacs. Search =evil-escape= in =init-evil.el= for details.
 * Tips
 - Never turn off any bundled mode if it's on by default. Future version of Emacs may assume it's on. Tweak its flag in mode hook instead!
 - Git skills are *extremely useful*. Please read the chapters "Git Basics", "Git Branching", "Git Tools" from [[https://git-scm.com/book/en/][Pro Git]]
 - Many advanced features in this configuration is only enabled in my personal =~/.custom.el=. Grep =defvar my-.*= in =~/.emacs.d/lisp/= to find them.  You can start from =init-company.el= and =init-spelling.el=.
 
-See the [[file:docs/installation.org][installation guide]] and the [[file:docs/faq.org][FAQ]].
+See the [[file:docs/prerequisites.org][tutorial]], [[file:docs/installation.org][installation guide]] and the [[file:docs/faq.org][FAQ]].

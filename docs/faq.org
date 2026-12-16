@@ -104,6 +104,8 @@ I only use two package repositories,
 - [[https://stable.melpa.org]] (holding stable packages)
 - [[https://melpa.org]] (holding latest but unstable packages)
 
+- Unstable packages from [[http://melpa.org][MELPA]] are *invisible* but stable packages from [[https://stable.melpa.org][MELPA Stable]] are visible. Please modify variable =melpa-include-packages= in =lisp/init-elpa.el= to install unstable packages
+
 If a package named =MY-PKG= exists in the stable repository, you only need one line setup,
 #+begin_src elisp
 (require-package 'MY-PKG)
@@ -163,6 +165,8 @@ To enable code auto-completion, =M-x fastctags-scan-code= at least once.
 Optionally, you can add =(add-hook 'after-save-hook 'fastctags-virtual-update-tags)= into your =.emacs= to automatically update tags file.
 
 No further setup is required.
+
+Run =M-x find-file-in-project-by-selected= from =find-file-in-project= to find file in project. Project root is automatically detected. You can also add one line setup in =.emacs= like =(setq ffip-project-root "~/proj1/")=.
 ** Code auto-completion
 I assume you are using [[https://github.com/company-mode/company-mode][company-mode]]. In this setup, users can press digit key to select the candidate from =company-mode=. To disabled this feature, =(setq my-company-select-by-number-p nil)=. Please see =my-company-zero-key-for-filter= for more tips.
 
@@ -356,6 +360,8 @@ Insert below code into =~/.emacs= or =~/.custom.el=,
 ** Directory structure
 =init.el= is the main file. It includes other =*.el= files.
 
+Please [[https://en.wikipedia.org/wiki/Grep][grep]] in the directory =~/.emacs.d/lisp= if you have any further questions on setup.
+
 =lisp/init-elpa.el= defines what packages will be installed from [[http://melpa.org][MELPA]].
 
 Packages are installed into the directory =elpa/=.
@@ -411,3 +417,16 @@ Here is my setup in =~/.custom.el=,
        (setenv "PKG_CONFIG_PATH" "/usr/local/Cellar/zlib/1.2.8/lib/pkgconfig:/usr/local/lib/pkgconfig:/opt/X11/lib/pkgconfig"))
      (pdf-loader-install))))
 #+end_src
+** Better runtime performance
+*** Why opening file is slow
+Insert below code into =~/.custom.el=, replace "/home/user1/your-file-path" with the file you want to open,
+#+begin_src elisp
+(defun profile-open-file ()
+  (interactive)
+  (profiler-start 'cpu)
+  (find-file "/home/user1/your-file-path")
+  (profiler-report)
+  (profiler-stop))
+#+end_src
+
+Run =M-x profile-open-file= and read the report.
