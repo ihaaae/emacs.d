@@ -155,20 +155,21 @@ Here is a sample to override keybindings defined in =lisp/init-evil.el=,
     "ll" 'pwd
     "pp" 'pwd))
 #+end_src
+** Project search
+Open a file in the project. Both commands detect the project root automatically:
+
+- To search the contents of project files, run =M-x fastctags-grep=.
+- To find a file by name, run =M-x find-file-in-project-by-selected=.
+
+To specify the root for file searches, set =ffip-project-root= in =~/.custom.el=, for example: =(setq ffip-project-root "~/proj1/")=.
+
 ** Code navigation
-It's usable out of box if Ctags is installed.
+With Ctags installed, place the cursor on a symbol and run =M-x fastctags-nav-find-tag-at-point= to jump to its definition. If prompted, select the directory you want Ctags to index.
 
-To navigate, =M-x fastctags-find-tag-at-point=.
-
-To enable code auto-completion, =M-x fastctags-scan-code= at least once.
-
-Optionally, you can add =(add-hook 'after-save-hook 'fastctags-virtual-update-tags)= into your =.emacs= to automatically update tags file.
-
-No further setup is required.
-
-Run =M-x find-file-in-project-by-selected= from =find-file-in-project= to find file in project. Project root is automatically detected. You can also add one line setup in =.emacs= like =(setq ffip-project-root "~/proj1/")=.
 ** Code auto-completion
-I assume you are using [[https://github.com/company-mode/company-mode][company-mode]]. In this setup, users can press digit key to select the candidate from =company-mode=. To disabled this feature, =(setq my-company-select-by-number-p nil)=. Please see =my-company-zero-key-for-filter= for more tips.
+Project-wide completion uses the same Ctags index as code navigation. If the project has no tags file yet, install Ctags and run =M-x fastctags-scan-code=. Select the project root when prompted. The setup checks whether the index needs updating when you save a source file.
+
+When [[https://github.com/company-mode/company-mode][company-mode]] displays completion candidates, press a digit to select the corresponding candidate. To disable this shortcut, set =(setq my-company-select-by-number-p nil)= in =~/.custom.el=. See =my-company-zero-key-for-filter= for options specific to the zero key.
 
 ** Color theme
 *** Auto load classic color theme

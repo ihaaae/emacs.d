@@ -1,45 +1,35 @@
-* A fast and robust Emacs setup
+* A fast and portable Emacs setup
 
 [[https://github.com/redguardtoo/emacs.d/actions/workflows/test.yml][https://github.com/redguardtoo/emacs.d/actions/workflows/test.yml/badge.svg]]
 
-- Fast
-- Robust. Packages could be installed without network
-- Support Windows. Find&Grep needs only minimum setup on Windows
-- Tested with Emacs 30.1 on Linux/Windows10/macOS/MSYS2/Cygwin
-- Vanilla key bindings and directory layout is respected
-- Works in [[https://packages.debian.org/emacs-nox][emacs-nox]] and [[http://www.putty.org/][PuTTY]]
+- *Fast.*
+- *Portable.* Tested with Emacs 30.1 on Linux, Windows 10, macOS, MSYS2 and Cygwin. Works with [[https://packages.debian.org/emacs-nox][emacs-nox]] and [[https://www.putty.org/][PuTTY]]. File and text searches require minimal setup on Windows.
+- *Compatible with vanilla Emacs.* The setup keeps the standard Emacs directory layout and preserves most default key bindings.
 
 [[file:demo.png]]
 
-* Table of Content                                                              :noexport:TOC:
-- [[#a-fast-and-robust-emacs-setup][A fast and robust Emacs setup]]
-- [[#usage][Usage]]
-  - [[#quick-start][Quick start]]
-  - [[#key-bindings][Key bindings]]
+* Table of Contents                                                             :noexport:TOC:
+- [[#a-fast-and-portable-emacs-setup][A fast and portable Emacs setup]]
+- [[#getting-started][Getting started]]
+- [[#learning-the-key-bindings][Learning the key bindings]]
 - [[#tips][Tips]]
 
-* Usage
-Original configuration from Emacs or third party packages are respected.
+* Getting started
+- If you're new to Emacs, start with the [[file:docs/prerequisites.org][tutorial]].
+- Follow the [[file:docs/installation.org][installation guide]] to set up Emacs. The guide also explains how to install packages offline from a local archive.
+- See the [[file:docs/faq.org][FAQ]] for help with project searches, code navigation and completion.
 
-** Quick start
-Run =M-x fastctags-find-tag-at-point= from =fastctags= to navigate code. It uses tags files created by ctags. Tags file will be automatically created/update when you start using =fastctags=.
+* Learning the key bindings
+Run a command by name with =M-x=. If the command has a key binding, Emacs usually shows it in the echo area. Try =M-x find-file= to see the binding for opening a file.
 
-Run =M-x fastctags-grep= to search text (grep) in project. Project root is automatically detected.
+Two shortcuts are useful from the start:
 
-Run =M-x find-file-in-project-by-selected= from =find-file-in-project= to find file in project. Project root is automatically detected.
+- Press =C-c C-y= to open the [[https://github.com/abo-abo/hydra][Hydra]] menu for the current buffer.
+- In Evil's insert state, type =kj= to return to normal state.
 
-Code auto-completion works out of box by using tags file created by Ctags.
-** Key bindings
-Don't memorize any key binding. Try =M-x any-command-in-emacs= and hint for its key binding is displayed.
+Most custom key bindings are defined in [[file:lisp/init-evil.el][init-evil.el]]. For menu bindings, see [[file:lisp/init-hydra.el][init-hydra.el]].
 
-Most key bindings are defined in =lisp/init-evil.el=, a few key in =lisp/init-hydra.el= which uses [[https://github.com/abo-abo/hydra][Hydra]].
-
-Press =C-c C-y= anywhere to bring up default hydra menu.
-
-Press =kj= to escape from =evil-insert-state= and everything else in Emacs. It's much more efficient than =ESC= in Vim or =C-g= in Emacs. Search =evil-escape= in =init-evil.el= for details.
 * Tips
 - Never turn off any bundled mode if it's on by default. Future version of Emacs may assume it's on. Tweak its flag in mode hook instead!
 - Git skills are *extremely useful*. Please read the chapters "Git Basics", "Git Branching", "Git Tools" from [[https://git-scm.com/book/en/][Pro Git]]
 - Many advanced features in this configuration is only enabled in my personal =~/.custom.el=. Grep =defvar my-.*= in =~/.emacs.d/lisp/= to find them.  You can start from =init-company.el= and =init-spelling.el=.
-
-See the [[file:docs/prerequisites.org][tutorial]], [[file:docs/installation.org][installation guide]] and the [[file:docs/faq.org][FAQ]].
