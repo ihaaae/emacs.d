@@ -6,6 +6,7 @@
 (require 'hippie-exp)
 (declare-function markdown-cycle "markdown-mode")
 (require-init 'init-meow-objects)
+(require-init 'init-meow-pinyin)
 
 ;; The comment SDK optionally requires Evil even when only its native commands
 ;; are wanted.  Keep the rollback installation out of that one lookup.
