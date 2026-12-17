@@ -91,6 +91,8 @@
     undo-tree
     js-doc
     wgrep
+    rimel ; terminal composition with read-key
+    liberime
     tablist ; required by pdf-tools
     pdf-tools ; @see https://github.com/vedang/pdf-tools/issues/102
     groovy-mode
@@ -303,9 +305,7 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'typescript-mode)
 ;; run "M-x pdf-tool-install" at debian and open pdf in GUI Emacs
 (require-package 'pdf-tools)
-(require-package 'pyim)
-(require-package 'pyim-wbdict) ; someone may use wubi IME, not me
-(require-package 'pyim-basedict)
+(require-package 'rimel)
 (require-package 'esup)
 
 ;; {{ Fixed expiring GNU ELPA keys

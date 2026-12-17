@@ -53,7 +53,6 @@
                   "TAGS\\'"
                   "tags\\'"
                   "\\.bash_history\\'"
-                  "\\.pyim\\'"
                   "\\.ctags\\'")
 
 (my-add-auto-mode 'java-mode

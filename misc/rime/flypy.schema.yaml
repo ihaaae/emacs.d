@@ -1,0 +1,55 @@
+schema:
+  schema_id: flypy
+  name: 小鹤
+  version: "10.26.12"
+
+engine:
+  processors: [ascii_composer, recognizer, key_binder, speller, punctuator, selector, navigator, express_editor]
+  segmentors: [ascii_segmentor, matcher, abc_segmentor, punct_segmentor, fallback_segmentor]
+  translators:
+    - punct_translator
+    - table_translator
+    - table_translator@custom_phraseXT
+    - table_translator@custom_phraseYH
+  filters: [uniquifier]
+
+speller:
+  alphabet: "';zyxwvutsrqponmlkjihgfedcba"
+  initials: 'abcdefghijklmnopqrstuvwxyz;'
+  finals: "'"
+  max_code_length: 4
+  auto_select: true
+  auto_select_pattern: ^;.$|^\w{4}$
+  auto_clear: max_length
+
+translator:
+  dictionary: flypy
+  enable_charset_filter: false
+  enable_sentence: false
+  enable_completion: false
+  enable_user_dict: false
+
+custom_phraseXT:
+  dictionary: ""
+  user_dict: flypy_sys
+  db_class: stabledb
+  enable_sentence: false
+  enable_completion: false
+  initial_quality: -1
+
+custom_phraseYH:
+  dictionary: ""
+  user_dict: flypy_user
+  db_class: stabledb
+  enable_sentence: false
+  enable_completion: false
+  initial_quality: -1
+
+menu:
+  page_size: 5
+
+punctuator:
+  import_preset: default
+
+key_binder:
+  import_preset: default

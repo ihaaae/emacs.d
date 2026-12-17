@@ -1,23 +1,37 @@
-;;; init-chinese.el --- Chinese setup  -*- lexical-binding: t -*-
+;;; init-chinese.el --- Flypy input with Rimel  -*- lexical-binding: t -*-
 
 ;;; Commentary:
+;; See tools/setup-rime.sh for the native module and local dictionaries.
 
 ;;; Code:
 
-;; @see https://github.com/tumashu/pyim
-(setq default-input-method "pyim")
+(defvar liberime-user-data-dir)
+(defvar liberime-module-file)
+(defvar rimel-schema)
+(defvar rimel-show-candidate)
+(defvar rimel-disable-predicates)
+(defvar rimel--current-input-key)
+(defvar rimel-keymap)
 
-(defvar my-toggle-ime-init-function
-  (lambda () (my-ensure 'pyim))
-  "Function to execute at the beginning of `my-toggle-input-method'.")
+(setq default-input-method "rimel"
+      liberime-user-data-dir (locate-user-emacs-file "var/rime/")
+      rimel-schema "flypy"
+      rimel-show-candidate 'prompt)
+(when my-macos-p
+  (setq liberime-module-file (locate-user-emacs-file "var/liberime-core.dylib")))
 
-;; {{ make IME compatible with evil-mode
+(with-eval-after-load 'rimel
+  ;; Let General distinguish a literal comma from the Insert binding , /.
+  (add-to-list 'rimel-disable-predicates (lambda () (eq rimel--current-input-key ?,)))
+  ;; Terminals send ASCII ESC rather than the graphical <escape> event.
+  (add-to-list 'rimel-keymap '(27 . "<escape>")))
+
 (defun my-toggle-input-method ()
   "Toggle input in Insert, or enter Insert with the input method enabled."
   (interactive)
-  ;; load IME when needed, less memory footprint
-  (when my-toggle-ime-init-function
-    (funcall my-toggle-ime-init-function))
+  (when (and my-macos-p (equal default-input-method "rimel")
+             (not current-input-method) (not (file-readable-p liberime-module-file)))
+    (user-error "Run tools/setup-rime.sh in your Emacs configuration directory first"))
   (if (and (my-evil-mode-p) (not (evil-insert-state-p)))
       (progn
         (evil-insert-state)
@@ -31,89 +45,6 @@
 (advice-add 'evil-insert-state :after #'my-report-input-method)
 
 (global-set-key (kbd "C-\\") 'my-toggle-input-method)
-;; }}
-
-;; {{ pyim
-(defvar my-pyim-directory "~/.eim"
-  "The directory containing pyim dictionaries.")
-
-(defvar my-pyim-enable-wubi-dict nil
-  "Use wubi IME.  Its value is t or pyim-wbdict's enable function.
-See pyim-wbdict's website for the full list of enable functions.")
-
-(with-eval-after-load 'pyim
-  (defun my-pyim-clear-and-off ()
-    "Clear and off."
-    (interactive)
-    (pyim-quit-clear)
-    (my-toggle-input-method))
-
-  ;; ;; select second word
-  ;; (define-key pyim-mode-map ";" (lambda ()
-  ;;                                 (interactive)
-  ;;                                 (pyim-page-select-word-by-number 2)))
-  ;; ;;next/previous page
-  ;; (define-key pyim-mode-map "." 'pyim-page-next-page)
-  ;; (define-key pyim-mode-map "," 'pyim-page-previous-page)
-
-  ;; press "/" to turn off pyim
-  (define-key pyim-mode-map (kbd "/") 'my-pyim-clear-and-off)
-
-  ;; use western punctuation
-  (setq pyim-punctuation-dict nil)
-
-  (setq default-input-method "pyim")
-
-  (cond
-   (my-pyim-enable-wubi-dict
-    ;; @see https://github.com/tumashu/pyim-wbdict
-    (setq pyim-default-scheme 'wubi)
-    (unless (member my-pyim-enable-wubi-dict
-                    '(pyim-wbdict-v86-enable
-                      pyim-wbdict-v98-enable
-                      pyim-wbdict-v98-morphe-enable
-                      pyim-wbdict-v86-single-enable))
-      (setq my-pyim-enable-wubi-dict 'pyim-wbdict-v86-enable))
-    ;; load wubi dictionary
-    (funcall my-pyim-enable-wubi-dict))
-   (t
-    (setq pyim-pinyin-fuzzy-alist
-          '(("en" "eng")
-            ("in" "ing")))
-
-    ;; Dictionaries:
-    ;;   pyim-greatdict is not recommended. It has too many useless words and slows down pyim.
-    ;;
-    ;;   Download pyim-bigdict,
-    ;;   curl -L http://tumashu.github.io/pyim-bigdict/pyim-bigdict.pyim.gz | zcat > ~/.eim/pyim-bigdict.pyim
-    ;;
-    ;;   Download pyim-tsinghua (recommended),
-    ;;   curl -L https://raw.githubusercontent.com/redguardtoo/pyim-tsinghua-dict/master/pyim-tsinghua-dict.pyim > ~/.eim/pyim-tsinghua-dict.pyim
-
-    ;; don's use shortcode2word
-    (setq pyim-enable-shortcode nil)
-
-    ;; use memory efficient pyim engine for pinyin IME
-    (my-ensure 'pyim-dregcache)
-    (setq pyim-dcache-backend 'pyim-dregcache)
-
-    ;; automatically load pinyin dictionaries "*.pyim" under "~/.eim/"
-    (let* ((files (and (file-directory-p my-pyim-directory)
-                       (directory-files-recursively my-pyim-directory "\\.pyim$")))
-           disable-basedict)
-      (when (and files (> (length files) 0))
-        (setq pyim-dicts
-              (mapcar (lambda (f)
-                        (list :name (file-name-base f) :file f))
-                      files))
-        (dolist (f files)
-          (when (member (file-name-base f) '("pyim-another-dict"
-                                             "pyim-tsinghua-dict"
-                                             "pyim-bigdict"
-                                             "pyim-greatdict"))
-            (setq disable-basedict t))))
-      (unless disable-basedict (pyim-basedict-enable))))))
-;; }}
 
 (provide 'init-chinese)
 ;;; init-chinese.el ends here

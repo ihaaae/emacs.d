@@ -55,7 +55,6 @@
 (require 'company)
 (require 'evil-nerd-commenter)
 (require 'git-timemachine)
-(require 'pyim)
 (require 'cal-china-x)
 (require 'wucuo)
 (require 'web-mode)

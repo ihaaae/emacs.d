@@ -732,7 +732,7 @@ This function is written in pure Lisp and slow."
 
 (defun my-binary-file-p (file)
   "Test if it's binary FILE."
-  (let* ((other-exts '("pyim" "recentf"))
+  (let* ((other-exts '("recentf"))
          (exts (append my-media-file-extensions
                        my-image-file-extensions
                        other-exts))

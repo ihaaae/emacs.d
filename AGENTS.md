@@ -19,13 +19,13 @@ For a buffer’s initial state, check [my-initial-evil-state-per-buffer-name](li
 
 ### Input methods and state-dependent behavior
 
-Entering Insert alone does not enable Pyim. The input-method command coordinates Evil state, the input method, and recognition of `kj`.
+Evil can restore a buffer’s input method on re-entering Insert. Check `current-input-method` after the state change before toggling it. Keep the global `evil-escape-mode` enabled so English buffers still recognize `kj`.
 
 | Behavior | Source |
 | --- | --- |
-| Enter Insert or toggle the input method | [init-chinese.el · my-toggle-input-method](lisp/init-chinese.el#L15-L44) |
-| Configure `kj` and suspend recognition while using Pyim | [init-evil.el · evil-escape-key-sequence](lisp/init-evil.el#L326-L331) sets the sequence. [init-chinese.el](lisp/init-chinese.el#L34-L41) toggles `evil-escape-mode`, which is global. |
-| Report state without changing it | [init-chinese.el · my-evil-insert-state-hack](lisp/init-chinese.el#L46-L50) reports the input method. [init-evil.el · my-show-evil-state](lisp/init-evil.el#L734-L757) updates the mode line. |
+| Enter Insert or toggle Rimel | [init-chinese.el · my-toggle-input-method](lisp/init-chinese.el) also configures comma handling and terminal ESC for Rimel. |
+| Suspend `kj` in the current buffer | [init-evil.el · evil-escape-inhibit-functions](lisp/init-evil.el#L326-L331) checks the buffer’s input method. |
+| Report state without changing it | [init-chinese.el · my-report-input-method](lisp/init-chinese.el) reports the input method. [init-evil.el · my-show-evil-state](lisp/init-evil.el#L734-L757) updates the mode line. |
 
 ## 2. Keymaps, key bindings, and commands
 
