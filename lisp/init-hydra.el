@@ -6,7 +6,7 @@
 
 ;; color could: red, blue, amaranth, pink, teal
 
-;; use similar key bindings as init-evil.el
+;; use similar key bindings as init-leader.el
 (defhydra my-hydra-launcher (:color blue)
   "
 ^Misc^                    ^Study^                    ^Emms^         ^Auto Yasnippet^

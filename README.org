@@ -124,7 +124,7 @@ The repository normally lives in =~/.emacs.d/=. It contains the configuration an
 | =~/.custom.el=            | Holds your own hand-written settings, rules, and commands.     |
 
 *** Startup and initialization
-Emacs reads =early-init.el= before the main configuration. =init.el= then reads saved Customize settings, prepares shared utilities and packages, and loads modules from =lisp/=. Order matters where one module uses another. For example, the clipboard commands are available before =init-evil.el= binds keys to them.
+Emacs reads =early-init.el= before the main configuration. =init.el= then reads saved Customize settings, prepares shared utilities and packages, and loads modules from =lisp/=. Order matters where one module uses another. For example, =init-evil.el= defines the leader prefixes and their Evil states before it loads the shared bindings from =init-leader.el=.
 
 During normal startup, Emacs schedules =~/.custom.el= to load once it becomes idle. By then, the configuration modules have already read some settings. Other settings may take effect later, when you first use a library or run a command.
 
@@ -140,14 +140,14 @@ Start in =lisp/= and choose a file according to what you want to understand or c
 |----------------------------------------------------+-----------------------------------------------------------------------------------------|
 | Shared functions, on-demand loading, and file types | =init-utils.el=, =init-autoload.el=, =init-file-type.el=                                |
 | Editing, navigation, and other shared commands      | =init-essential.el=, =init-misc.el=                                                     |
-| Modal editing, leader keys, submodes, and menus     | [[file:lisp/init-evil.el][init-evil.el]], [[file:lisp/init-hydra.el][init-hydra.el]]                                                            |
+| Modal editing, leader keys, submodes, and menus     | [[file:lisp/init-evil.el][init-evil.el]], [[file:lisp/init-leader.el][init-leader.el]], [[file:lisp/init-hydra.el][init-hydra.el]]                                            |
 | Choosing candidates in the minibuffer               | =init-completing-read.el=                                                               |
 | Completing text as you type and checking spelling   | =init-company.el=, =init-spelling.el=                                                   |
 | Windows, directories, and the clipboard             | =init-windows.el=, =init-dired.el=, =init-clipboard.el=                                 |
 | Language and task-specific behavior                 | =init-python.el=, =init-cc-mode.el=, =init-org.el=, =init-git.el=, =init-term-mode.el= |
 
 *** How modules work together
-Consider the recent-file list. =init-misc.el= defines =my-recentf=, which decides which files to offer and opens the one you choose. =init-evil.el= binds =, r r= to that command. =init-hydra.el= adds it to a menu. The command uses the same minibuffer interface as other commands, configured in =init-completing-read.el=.
+Consider the recent-file list. =init-misc.el= defines =my-recentf=, which decides which files to offer and opens the one you choose. =init-leader.el= binds =, r r= to that command. =init-hydra.el= adds it to a menu. The command uses the same minibuffer interface as other commands, configured in =init-completing-read.el=.
 
 This gives you a way to trace a feature through the repository. Use =C-h k= to find the command behind a key, then =C-h f= to read its documentation and follow the link to its definition. Search =lisp/= for the command name to find its other entry points.
 

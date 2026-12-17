@@ -15,7 +15,7 @@ A buffer can change Evil state without changing major mode. Emacs state is itsel
 
 ### Initial state and state transitions
 
-For a buffer’s initial state, check [my-initial-evil-state-per-buffer-name](lisp/init-evil.el#L394-L396) before the major-mode table. [init-evil.el registers both](lisp/init-evil.el#L835-L840); `evil-initial-state` in `evil-core.el` resolves them. For later transitions, inspect the command that changes state.
+For a buffer’s initial state, check [my-initial-evil-state-per-buffer-name](lisp/init-evil.el#L394-L396) before the major-mode table. [init-evil.el registers both](lisp/init-evil.el#L630-L635); `evil-initial-state` in `evil-core.el` resolves them. For later transitions, inspect the command that changes state.
 
 ### Input methods and state-dependent behavior
 
@@ -25,7 +25,7 @@ Evil can restore a buffer’s input method on re-entering Insert. Check `current
 | --- | --- |
 | Enter Insert or toggle Rimel | [init-chinese.el · my-toggle-input-method](lisp/init-chinese.el) also configures comma handling and terminal ESC for Rimel. |
 | Suspend `kj` in the current buffer | [init-evil.el · evil-escape-inhibit-functions](lisp/init-evil.el#L326-L331) checks the buffer’s input method. |
-| Report state without changing it | [init-chinese.el · my-report-input-method](lisp/init-chinese.el) reports the input method. [init-evil.el · my-show-evil-state](lisp/init-evil.el#L734-L757) updates the mode line. |
+| Report state without changing it | [init-chinese.el · my-report-input-method](lisp/init-chinese.el) reports the input method. [init-evil.el · my-show-evil-state](lisp/init-evil.el#L533-L552) updates the mode line. |
 
 ## 2. Keymaps, key bindings, and commands
 
@@ -40,18 +40,18 @@ Check `C-h k` in the affected buffer and state. Two functions on `ffip-diff-mode
 
 [general-create-definer](site-lisp/general/general.el#L1345-L1358) groups shared binding options. Compare the definitions in `init-evil.el`:
 
-- [Comma](lisp/init-evil.el#L488-L494), [Space](lisp/init-evil.el#L655-L661), and [semicolon](lisp/init-evil.el#L685-L691) set a prefix and states. [my-javascript-leader-def](lisp/init-evil.el#L873-L884) also specifies `js2-mode-map`.
+- [The three shared definers](lisp/init-evil.el#L488-L500) set the prefixes and states before loading [the bindings](lisp/init-leader.el). [my-javascript-leader-def](lisp/init-evil.el#L668-L679) also specifies `js2-mode-map`.
 - Search `lisp/` for calls to the definer before assigning a key. [init-ediff.el](lisp/init-ediff.el#L52-L63) also uses `my-space-leader-def`; the filename does not restrict those bindings to Ediff.
 
 ### Commands and their entry points
 
-[init-evil.el · `, r r`](lisp/init-evil.el#L582-L588) and [init-hydra.el · launcher `f`](lisp/init-hydra.el#L36-L44) both invoke [init-misc.el · my-recentf](lisp/init-misc.el#L1277-L1308). Change the command to change file selection across all entry points.
+[init-leader.el · `, r r`](lisp/init-leader.el#L101) and [init-hydra.el · launcher `f`](lisp/init-hydra.el#L36-L44) both invoke [init-misc.el · my-recentf](lisp/init-misc.el#L1277-L1308). Change the command to change file selection across all entry points.
 
 ### Prefix hints and transient keymaps
 
 [Which-Key](lisp/init-misc.el#L810-L823) displays existing bindings. `defhydra` in `hydra.el` generates an entry command (*body*) and temporary bindings (*heads*).
 
-[init-evil.el · `SPC g`](lisp/init-evil.el#L678-L682) invokes `my-hydra-git/body`. Compare the exit policies in `init-hydra.el`: [my-hydra-git](lisp/init-hydra.el#L464-L508) exits by default; [my-hydra-window](lisp/init-hydra.el#L418-L460) keeps movement keys active.
+[init-leader.el · `SPC g`](lisp/init-leader.el#L190) invokes `my-hydra-git/body`. Compare the exit policies in `init-hydra.el`: [my-hydra-git](lisp/init-hydra.el#L464-L508) exits by default; [my-hydra-window](lisp/init-hydra.el#L418-L460) keeps movement keys active.
 
 ## 3. Motions, text objects, ranges, and operators
 
