@@ -140,6 +140,7 @@ Start in =lisp/= and choose a file according to what you want to understand or c
 |----------------------------------------------------+-----------------------------------------------------------------------------------------|
 | Shared functions, on-demand loading, and file types | =init-utils.el=, =init-autoload.el=, =init-file-type.el=                                |
 | Search history, navigation, and shared commands     | =init-essential.el=, =init-misc.el=                                                     |
+| Path and statement boundaries                       | [[file:lisp/init-text-object.el][init-text-object.el]]                                                                    |
 | Modal editing, leader keys, submodes, and menus     | [[file:lisp/init-evil.el][init-evil.el]], [[file:lisp/init-leader.el][init-leader.el]], [[file:lisp/init-hydra.el][init-hydra.el]]                                            |
 | Choosing candidates in the minibuffer               | =init-completing-read.el=                                                               |
 | Completing text as you type and checking spelling   | =init-company.el=, =init-spelling.el=                                                   |

@@ -11,11 +11,11 @@ Configuration modules live in `lisp/`. The repository ships the libraries in `si
 A buffer can change Evil state without changing major mode. Emacs state is itself an Evil state.
 
 - Evil defines `evil-define-state` in `evil-core.el`. Compare the `normal`, `insert`, and `emacs` definitions in `evil-states.el`.
-- [init-evil.el · my-initial-evil-state-per-major-mode](lisp/init-evil.el#L357-L391) sets Dired to `emacs` and Grep to `normal`.
+- [init-evil.el · my-initial-evil-state-per-major-mode](lisp/init-evil.el#L195-L229) sets Dired to `emacs` and Grep to `normal`.
 
 ### Initial state and state transitions
 
-For a buffer’s initial state, check [my-initial-evil-state-per-buffer-name](lisp/init-evil.el#L394-L396) before the major-mode table. [init-evil.el registers both](lisp/init-evil.el#L611-L616); `evil-initial-state` in `evil-core.el` resolves them. For later transitions, inspect the command that changes state.
+For a buffer’s initial state, check [my-initial-evil-state-per-buffer-name](lisp/init-evil.el#L232-L234) before the major-mode table. [init-evil.el registers both](lisp/init-evil.el#L431-L436); `evil-initial-state` in `evil-core.el` resolves them. For later transitions, inspect the command that changes state.
 
 ### Input methods and state-dependent behavior
 
@@ -24,8 +24,8 @@ Evil can restore a buffer’s input method on re-entering Insert. Check `current
 | Behavior | Source |
 | --- | --- |
 | Enter Insert or toggle Rimel | [init-chinese.el · my-toggle-input-method](lisp/init-chinese.el) also configures comma handling and terminal ESC for Rimel. |
-| Suspend `kj` in the current buffer | [init-evil.el · evil-escape-inhibit-functions](lisp/init-evil.el#L326-L331) checks the buffer’s input method. |
-| Report state without changing it | [init-chinese.el · my-report-input-method](lisp/init-chinese.el) reports the input method. [init-evil.el · my-show-evil-state](lisp/init-evil.el#L514-L533) updates the mode line. |
+| Suspend `kj` in the current buffer | [init-evil.el · evil-escape-inhibit-functions](lisp/init-evil.el#L164-L169) checks the buffer’s input method. |
+| Report state without changing it | [init-chinese.el · my-report-input-method](lisp/init-chinese.el) reports the input method. [init-evil.el · my-show-evil-state](lisp/init-evil.el#L334-L353) updates the mode line. |
 
 ## 2. Keymaps, key bindings, and commands
 
@@ -40,14 +40,14 @@ Check `C-h k` in the affected buffer and state. Two functions on `ffip-diff-mode
 
 [general-create-definer](site-lisp/general/general.el#L1345-L1358) groups shared binding options. Compare the definitions in `init-evil.el`:
 
-- [The three shared definers](lisp/init-evil.el#L488-L500) set the prefixes and states before loading [the bindings](lisp/init-leader.el). [my-javascript-leader-def](lisp/init-evil.el#L649-L660) also specifies `js2-mode-map`.
+- [The three shared definers](lisp/init-evil.el#L308-L320) set the prefixes and states before loading [the bindings](lisp/init-leader.el). [my-javascript-leader-def](lisp/init-evil.el#L469-L480) also specifies `js2-mode-map`.
 - Search `lisp/` for calls to the definer before assigning a key. [init-ediff.el](lisp/init-ediff.el#L52-L63) also uses `my-space-leader-def`; the filename does not restrict those bindings to Ediff.
 
 ### Commands and their entry points
 
 [init-leader.el · `, r r`](lisp/init-leader.el#L101) and [init-hydra.el · launcher `f`](lisp/init-hydra.el#L36-L44) both invoke [init-misc.el · my-recentf](lisp/init-misc.el#L1277-L1308). Change the command to change file selection across all entry points.
 
-For `, s h`, [init-essential.el](lisp/init-essential.el#L39-L58) stores and selects search strings. [init-evil.el](lisp/init-evil.el#L505-L507) determines which searches add entries.
+For `, s h`, [init-essential.el](lisp/init-essential.el#L39-L58) stores and selects search strings. [init-evil.el](lisp/init-evil.el#L325-L327) determines which searches add entries.
 
 ### Prefix hints and transient keymaps
 
@@ -73,10 +73,11 @@ Text object (both bounds) ──────┘                └─> Visual se
 
 ### How the configuration finds boundaries
 
-| Object | Boundary calculation in `init-evil.el` | Definitions and bindings |
+| Object | Boundary calculation | Definitions and bindings in `init-evil.el` |
 | --- | --- | --- |
-| Brackets | [my-evil-paren-range](lisp/init-evil.el#L286-L309) chooses the shortest enclosing match across four bracket pairs. | [ig / ag](lisp/init-evil.el#L311-L322) control delimiter inclusion separately from `:extend-selection`. |
-| Paths | [my-evil-path-extract-region](lisp/init-evil.el#L205-L254) finds both filename and path bounds. | [if / af](lisp/init-evil.el#L256-L283) return the filename or full path as an `evil-range`. |
+| Brackets | [my-evil-paren-range](lisp/init-evil.el#L124-L147) chooses the shortest enclosing match across four bracket pairs. | [ig / ag](lisp/init-evil.el#L149-L160) control delimiter inclusion separately from `:extend-selection`. |
+| Paths | [my-evil-path-extract-region](lisp/init-text-object.el#L120-L169) finds both filename and path bounds. | [if / af](lisp/init-evil.el#L94-L121) return the filename or full path as an `evil-range`. |
+| Statements | [my-statement-bounds](lisp/init-text-object.el#L171-L182) skips indentation and optionally excludes the assignment prefix and final semicolon. | [iv / av](lisp/init-evil.el#L273-L282) select the inner or full statement. |
 
 ### Operator-Pending, Visual selections, and the active region
 
