@@ -13,41 +13,22 @@
 
 ;; {{ make IME compatible with evil-mode
 (defun my-toggle-input-method ()
-  "When input method is on, goto `evil-insert-state'."
+  "Toggle input in Insert, or enter Insert with the input method enabled."
   (interactive)
-
   ;; load IME when needed, less memory footprint
   (when my-toggle-ime-init-function
     (funcall my-toggle-ime-init-function))
+  (if (and (my-evil-mode-p) (not (evil-insert-state-p)))
+      (progn
+        (evil-insert-state)
+        ;; Evil may already have restored the buffer's input method.
+        (unless current-input-method (toggle-input-method)))
+    (toggle-input-method)))
 
-  ;; some guys don't use evil-mode at all
-  (cond
-   ((my-evil-mode-p)
-    (cond
-     ((eq evil-state 'insert)
-      (toggle-input-method))
-
-     (t
-      (evil-insert-state)
-      (unless current-input-method
-        (toggle-input-method))))
-
-    (cond
-     (current-input-method
-      ;; evil-escape and pyim may conflict
-      ;; @see https://github.com/redguardtoo/emacs.d/issues/629
-      (evil-escape-mode -1))
-     (t
-      (evil-escape-mode 1))))
-   (t
-    ;; NOT evil-mode
-    (toggle-input-method))))
-
-(defun my-evil-insert-state-hack (orig-func &rest args)
-  "Notify user IME status with ORIG-FUNC and ARGS."
-  (apply orig-func args)
+(defun my-report-input-method (&rest _args)
+  "Report an active input method on entering Insert."
   (when current-input-method (message "IME on!")))
-(advice-add 'evil-insert-state :around #'my-evil-insert-state-hack)
+(advice-add 'evil-insert-state :after #'my-report-input-method)
 
 (global-set-key (kbd "C-\\") 'my-toggle-input-method)
 ;; }}

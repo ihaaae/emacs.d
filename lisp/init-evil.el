@@ -327,7 +327,7 @@ COUNT BEG END TYPE INCLUSIVE is used."
 (setq-default evil-escape-delay 0.3)
 (setq evil-escape-excluded-major-modes '(dired-mode))
 (setq-default evil-escape-key-sequence "kj")
-;; disable evil-escape when input method is on
+(add-hook 'evil-escape-inhibit-functions (lambda () current-input-method))
 (evil-escape-mode 1)
 ;; }}
 
