@@ -8,7 +8,14 @@
 (defvar liberime-user-data-dir)
 (defvar liberime-module-file)
 (defvar rimel-schema)
+(defvar rimel-inline-preedit)
+(defvar rimel-candidate-show-preedit)
 (defvar rimel-show-candidate)
+(defvar rimel-posframe-style)
+(defvar rimel-posframe-properties)
+(defvar rimel-posframe-min-width)
+(defvar rimel-page-indicator-format)
+(defvar rimel-candidate-label-format)
 (defvar rimel-disable-predicates)
 (defvar rimel--current-input-key)
 (defvar rimel-keymap)
@@ -16,11 +23,39 @@
 (setq default-input-method "rimel"
       liberime-user-data-dir (locate-user-emacs-file "var/rime/")
       rimel-schema "flypy"
-      rimel-show-candidate 'prompt)
+      rimel-inline-preedit t
+      rimel-candidate-show-preedit nil
+      rimel-posframe-style 'horizontal)
 (when my-macos-p
   (setq liberime-module-file (locate-user-emacs-file "var/liberime-core.dylib")))
 
+(defun my-rimel-display-candidates (input-method key)
+  "Choose the candidate display for the frame that received KEY."
+  (let* ((gui (display-graphic-p))
+         (rimel-show-candidate (if gui 'posframe 'prompt))
+         ;; Rimel replaces the label face on the selected candidate.
+         (rimel-candidate-label-format (if gui (propertize "%d " 'display '(height 0.75)) "%d "))
+         (rimel-page-indicator-format (if gui "" rimel-page-indicator-format)))
+    (funcall input-method key)))
+
 (with-eval-after-load 'rimel
+  (advice-add 'rimel-input-method :around #'my-rimel-display-candidates)
+  ;; Squirrel's lamb palette uses BGR: 0xD05B21 is RGB #215BD0.
+  (setq rimel-posframe-min-width 1
+        rimel-posframe-properties (if my-macos-p
+                                      '(:border-width 4 :font "PingFang SC-16")
+                                    '(:border-width 4)))
+  (face-spec-set 'rimel-preedit-face
+                 '((((type graphic)) :inherit default :underline (:color "#007AFF" :position t))))
+  (face-spec-set 'rimel-posframe-face
+                 '((((type graphic)) :background "#FFFFFF" :foreground "#333333")))
+  (face-spec-set 'rimel-posframe-border-face
+                 '((((type graphic)) :background "#FFFFFF")))
+  (face-spec-set 'rimel-highlight-face
+                 '((((type graphic)) :background "#215BD0" :foreground "#FFFFFF"
+                    :box (:line-width 4 :color "#215BD0"))))
+  (face-spec-set 'rimel-candidate-label-face
+                 '((((type graphic)) :foreground "#888888")))
   ;; Let General distinguish a literal comma from the Insert binding , /.
   (add-to-list 'rimel-disable-predicates (lambda () (eq rimel--current-input-key ?,)))
   ;; Terminals send ASCII ESC rather than the graphical <escape> event.

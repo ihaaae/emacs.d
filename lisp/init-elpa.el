@@ -305,6 +305,7 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'typescript-mode)
 ;; run "M-x pdf-tool-install" at debian and open pdf in GUI Emacs
 (require-package 'pdf-tools)
+(require-package 'posframe)
 (require-package 'rimel)
 (require-package 'esup)
 
