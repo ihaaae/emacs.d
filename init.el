@@ -118,7 +118,7 @@
   ;; essential tools
   (require-init 'init-essential)
 
-  ;; use evil mode (vi key binding)
+  (require-init 'init-modal)
   (require-init 'init-evil) ; init-evil dependent on init-clipboard
   (require-init 'init-hydra) ; hotkey is required everywhere
   (require-init 'init-company)
