@@ -13,8 +13,11 @@
 - [[#getting-started][Getting started]]
 - [[#architecture][Architecture]]
   - [[#overview][Overview]]
+  - [[#interaction-model][Interaction model]]
+    - [[#modal-editing][Modal editing]]
+    - [[#leader-keys-and-submodes][Leader keys and submodes]]
+    - [[#command-discovery][Command discovery]]
   - [[#fundamental-operations][Fundamental operations]]
-    - [[#editing-modes-and-commands][Editing modes and commands]]
     - [[#finding-files-and-directories][Finding files and directories]]
     - [[#searching-and-replacing-text][Searching and replacing text]]
     - [[#navigating-code-and-documents][Navigating code and documents]]
@@ -40,12 +43,23 @@
 ** Overview
 This GNU Emacs configuration aims to make frequent edits quick and comfortable and less familiar commands easy to find. You can carry the same editing habits across languages and projects and use your existing tools without leaving the editor.
 
+** Interaction model
+*** Modal editing
+In modal editing, the same key does different things depending on the current mode. This setup uses Evil, which calls these modes /states/. In Normal state, =j= moves the cursor down one line. Press =i= to enter Insert state, where =j= inserts the letter itself. Type =kj= to return to Normal state.
+
+Most source and text files open in Normal state. Dired, Help, and Shell start in Emacs state so their usual keys work. Press =C-z= to switch between Evil and standard Emacs key bindings in the current buffer.
+
+*** Leader keys and submodes
+A leader key is a shared prefix for a group of commands. In Normal and Visual states, you can start a key sequence with =,=, =SPC=, or =;=. For example, press =, r r= to browse recent files or =, b b= to return to the previous buffer.
+
+When you want to run several related commands in a row, a submode lets you keep using the same set of keys without repeating the prefix. Press =C-c C-w= to enter the window submode. Use =h=, =j=, =k=, and =l= to move between windows, then press =SPC= to leave the submode. Hydra displays the available commands while you work.
+
+*** Command discovery
+If you remember the start of a key sequence, type it and pause. Which-Key shows the keys that can follow and what they do. To browse commands by task, press =C-c C-y= to open a Hydra menu. Some buffers have their own menus.
+
+If you remember part of a command’s name, press =M-x= and type what you know. Choose a completion to run the command. If it has a key binding, Emacs usually shows it in the echo area so you can use it next time.
+
 ** Fundamental operations
-*** Editing modes and commands
-Evil provides Vi-style editing. Most source and text files open in Normal state. Dired, Help, and Shell start in Emacs state so their usual keys work. Press =C-z= to switch between Vi and Emacs key bindings in the current buffer. In Insert state, type =kj= to return to Normal state.
-
-Learn the keys for operations you repeat throughout the day. You can run less frequently used commands by name with =M-x=. If the command has a key binding, Emacs usually shows it in the echo area. In Normal and Visual states, press =,=, =SPC=, or =;= and pause to see which keys can follow. =C-c C-y= opens a command menu. Some buffers have their own menus.
-
 *** Finding files and directories
 How you find a file depends on what you remember about it. If you know the path, use =C-x C-f= as usual. If you remember only part of the path, run =M-x find-file-in-project-by-selected= and enter the part you know. If the filename is already in the text you’re reading, select it first. The same command uses your selection as the search term.
 
@@ -70,7 +84,7 @@ To *find occurrences*, use a text search. It works without an index and also fin
 A definition jump records where you came from. Use the jump history to retrace your steps, or set a bookmark if you want to return to a location later.
 
 *** Selecting and editing text
-In Vi-style editing, you combine an operator with a motion or a text object. This setup adds =ig=, a single text object for the contents of the innermost enclosing pair of =()=, =[]=, ={}=, or =<>=.
+With Evil, you can combine an operator with a motion or a text object. This setup adds =ig=, a single text object for the contents of the innermost enclosing pair of =()=, =[]=, ={}=, or =<>=.
 
 In =lookup(items[index])=, =vig= selects =index= when the cursor is on =index=, and =items[index]= when it’s on =items=. You can use the same object to copy (=yig=) or change (=cig=) the contents. You choose the action; the editor identifies the delimiters.
 
@@ -110,7 +124,7 @@ The repository normally lives in =~/.emacs.d/=. It contains the configuration an
 | =~/.custom.el=            | Holds your own hand-written settings, rules, and commands.     |
 
 *** Startup and initialization
-Emacs reads =early-init.el= before the main configuration. =init.el= then reads saved Customize settings, prepares shared utilities and packages, and loads modules from =lisp/=. Order matters where one module uses another. For example, the clipboard commands are available before the Vi key bindings refer to them.
+Emacs reads =early-init.el= before the main configuration. =init.el= then reads saved Customize settings, prepares shared utilities and packages, and loads modules from =lisp/=. Order matters where one module uses another. For example, the clipboard commands are available before =init-evil.el= binds keys to them.
 
 During normal startup, Emacs schedules =~/.custom.el= to load once it becomes idle. By then, the configuration modules have already read some settings. Other settings may take effect later, when you first use a library or run a command.
 
@@ -126,7 +140,7 @@ Start in =lisp/= and choose a file according to what you want to understand or c
 |----------------------------------------------------+-----------------------------------------------------------------------------------------|
 | Shared functions, on-demand loading, and file types | =init-utils.el=, =init-autoload.el=, =init-file-type.el=                                |
 | Editing, navigation, and other shared commands      | =init-essential.el=, =init-misc.el=                                                     |
-| Vi-style editing with Evil, key bindings, and menus | [[file:lisp/init-evil.el][init-evil.el]], [[file:lisp/init-hydra.el][init-hydra.el]]                                                            |
+| Modal editing, leader keys, submodes, and menus     | [[file:lisp/init-evil.el][init-evil.el]], [[file:lisp/init-hydra.el][init-hydra.el]]                                                            |
 | Choosing candidates in the minibuffer               | =init-completing-read.el=                                                               |
 | Completing text as you type and checking spelling   | =init-company.el=, =init-spelling.el=                                                   |
 | Windows, directories, and the clipboard             | =init-windows.el=, =init-dired.el=, =init-clipboard.el=                                 |
