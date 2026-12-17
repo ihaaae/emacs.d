@@ -502,25 +502,6 @@ COUNT, BEG, END, TYPE is used.  If INCLUSIVE is t, the text object is inclusive.
 
 ;; {{ remember what we searched
 ;; http://emacs.stackexchange.com/questions/24099/how-to-yank-text-to-search-command-after-in-evil-mode/
-(defvar my-search-text-history nil "List of text I searched.")
-(defun my-select-from-search-text-history ()
-  "My select the history of text searching."
-  (interactive)
-  (let* ((selected (completing-read "Search text history:" my-search-text-history)))
-    (when selected
-      (my-copy-yank-str selected)
-      (message "%s => clipboard & yank ring" selected))))
-
-(defun my-cc-isearch-string (&rest args)
-  "Add `isearch-string' into history with ARGS."
-  (ignore args)
-  (when (and isearch-string
-             (>= (length isearch-string) 3))
-    (setq my-search-text-history
-          (cons isearch-string
-                (delete isearch-string my-search-text-history)))
-    (when (> (length my-search-text-history) 100)
-      (setcdr (nthcdr 99 my-search-text-history) nil))))
 (advice-add 'evil-search-incrementally :after #'my-cc-isearch-string)
 (advice-add 'evil-search-word :after #'my-cc-isearch-string)
 (advice-add 'evil-visualstar/begin-search :after #'my-cc-isearch-string)

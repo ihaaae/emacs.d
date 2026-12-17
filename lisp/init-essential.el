@@ -36,6 +36,27 @@
               keyword)))))
     (fastctags-grep)))
 
+(defvar my-search-text-history nil "Recent search strings, newest first.")
+
+(defun my-select-from-search-text-history ()
+  "Copy a previous search string to the clipboard and kill ring."
+  (interactive)
+  (let ((selected (completing-read "Search text history:" my-search-text-history)))
+    (when selected
+      (my-copy-yank-str selected)
+      (message "%s => clipboard & yank ring" selected))))
+
+(defun my-cc-isearch-string (&rest args)
+  "Record `isearch-string' after a search, ignoring its ARGS."
+  (ignore args)
+  (when (and isearch-string
+             (>= (length isearch-string) 3))
+    (setq my-search-text-history
+          (cons isearch-string
+                (delete isearch-string my-search-text-history)))
+    (when (> (length my-search-text-history) 100)
+      (setcdr (nthcdr 99 my-search-text-history) nil))))
+
 ;; {{ narrow region
 (defun narrow-to-region-indirect-buffer-maybe (start end use-indirect-buffer)
   "Indirect buffer could multiple widen on same file.

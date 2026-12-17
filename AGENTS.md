@@ -15,7 +15,7 @@ A buffer can change Evil state without changing major mode. Emacs state is itsel
 
 ### Initial state and state transitions
 
-For a buffer’s initial state, check [my-initial-evil-state-per-buffer-name](lisp/init-evil.el#L394-L396) before the major-mode table. [init-evil.el registers both](lisp/init-evil.el#L630-L635); `evil-initial-state` in `evil-core.el` resolves them. For later transitions, inspect the command that changes state.
+For a buffer’s initial state, check [my-initial-evil-state-per-buffer-name](lisp/init-evil.el#L394-L396) before the major-mode table. [init-evil.el registers both](lisp/init-evil.el#L611-L616); `evil-initial-state` in `evil-core.el` resolves them. For later transitions, inspect the command that changes state.
 
 ### Input methods and state-dependent behavior
 
@@ -25,7 +25,7 @@ Evil can restore a buffer’s input method on re-entering Insert. Check `current
 | --- | --- |
 | Enter Insert or toggle Rimel | [init-chinese.el · my-toggle-input-method](lisp/init-chinese.el) also configures comma handling and terminal ESC for Rimel. |
 | Suspend `kj` in the current buffer | [init-evil.el · evil-escape-inhibit-functions](lisp/init-evil.el#L326-L331) checks the buffer’s input method. |
-| Report state without changing it | [init-chinese.el · my-report-input-method](lisp/init-chinese.el) reports the input method. [init-evil.el · my-show-evil-state](lisp/init-evil.el#L533-L552) updates the mode line. |
+| Report state without changing it | [init-chinese.el · my-report-input-method](lisp/init-chinese.el) reports the input method. [init-evil.el · my-show-evil-state](lisp/init-evil.el#L514-L533) updates the mode line. |
 
 ## 2. Keymaps, key bindings, and commands
 
@@ -40,12 +40,14 @@ Check `C-h k` in the affected buffer and state. Two functions on `ffip-diff-mode
 
 [general-create-definer](site-lisp/general/general.el#L1345-L1358) groups shared binding options. Compare the definitions in `init-evil.el`:
 
-- [The three shared definers](lisp/init-evil.el#L488-L500) set the prefixes and states before loading [the bindings](lisp/init-leader.el). [my-javascript-leader-def](lisp/init-evil.el#L668-L679) also specifies `js2-mode-map`.
+- [The three shared definers](lisp/init-evil.el#L488-L500) set the prefixes and states before loading [the bindings](lisp/init-leader.el). [my-javascript-leader-def](lisp/init-evil.el#L649-L660) also specifies `js2-mode-map`.
 - Search `lisp/` for calls to the definer before assigning a key. [init-ediff.el](lisp/init-ediff.el#L52-L63) also uses `my-space-leader-def`; the filename does not restrict those bindings to Ediff.
 
 ### Commands and their entry points
 
 [init-leader.el · `, r r`](lisp/init-leader.el#L101) and [init-hydra.el · launcher `f`](lisp/init-hydra.el#L36-L44) both invoke [init-misc.el · my-recentf](lisp/init-misc.el#L1277-L1308). Change the command to change file selection across all entry points.
+
+For `, s h`, [init-essential.el](lisp/init-essential.el#L39-L58) stores and selects search strings. [init-evil.el](lisp/init-evil.el#L505-L507) determines which searches add entries.
 
 ### Prefix hints and transient keymaps
 
