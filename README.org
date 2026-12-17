@@ -11,7 +11,24 @@
 * Table of Contents                                                             :noexport:TOC:
 - [[#a-fast-and-portable-emacs-setup][A fast and portable Emacs setup]]
 - [[#getting-started][Getting started]]
-- [[#learning-the-key-bindings][Learning the key bindings]]
+- [[#architecture][Architecture]]
+  - [[#overview][Overview]]
+  - [[#fundamental-operations][Fundamental operations]]
+    - [[#editing-modes-and-commands][Editing modes and commands]]
+    - [[#finding-files-and-directories][Finding files and directories]]
+    - [[#searching-and-replacing-text][Searching and replacing text]]
+    - [[#navigating-code-and-documents][Navigating code and documents]]
+    - [[#selecting-and-editing-text][Selecting and editing text]]
+    - [[#completing-and-reusing-text][Completing and reusing text]]
+    - [[#managing-buffers-and-windows][Managing buffers and windows]]
+    - [[#running-external-commands][Running external commands]]
+  - [[#how-the-configuration-is-organized][How the configuration is organized]]
+    - [[#directory-layout][Directory layout]]
+    - [[#startup-and-initialization][Startup and initialization]]
+    - [[#packages-and-external-dependencies][Packages and external dependencies]]
+    - [[#configuration-modules][Configuration modules]]
+    - [[#how-modules-work-together][How modules work together]]
+    - [[#personal-customization][Personal customization]]
 - [[#tips][Tips]]
 
 * Getting started
@@ -19,17 +36,114 @@
 - Follow the [[file:docs/installation.org][installation guide]] to set up Emacs. The guide also explains how to install packages offline from a local archive.
 - See the [[file:docs/faq.org][FAQ]] for help with project searches, code navigation and completion.
 
-* Learning the key bindings
-Run a command by name with =M-x=. If the command has a key binding, Emacs usually shows it in the echo area. Try =M-x find-file= to see the binding for opening a file.
+* Architecture
+** Overview
+This GNU Emacs configuration aims to make frequent edits quick and comfortable and less familiar commands easy to find. You can carry the same editing habits across languages and projects and use your existing tools without leaving the editor.
 
-Two shortcuts are useful from the start:
+** Fundamental operations
+*** Editing modes and commands
+Evil provides Vi-style editing. Most source and text files open in Normal state. Dired, Help, and Shell start in Emacs state so their usual keys work. Press =C-z= to switch between Vi and Emacs key bindings in the current buffer. In Insert state, type =kj= to return to Normal state.
 
-- Press =C-c C-y= to open the [[https://github.com/abo-abo/hydra][Hydra]] menu for the current buffer.
-- In Evil's insert state, type =kj= to return to normal state.
+Learn the keys for operations you repeat throughout the day. You can run less frequently used commands by name with =M-x=. If the command has a key binding, Emacs usually shows it in the echo area. In Normal and Visual states, press =,=, =SPC=, or =;= and pause to see which keys can follow. =C-c C-y= opens a command menu. Some buffers have their own menus.
 
-Most custom key bindings are defined in [[file:lisp/init-evil.el][init-evil.el]]. For menu bindings, see [[file:lisp/init-hydra.el][init-hydra.el]].
+*** Finding files and directories
+How you find a file depends on what you remember about it. If you know the path, use =C-x C-f= as usual. If you remember only part of the path, run =M-x find-file-in-project-by-selected= and enter the part you know. If the filename is already in the text you’re reading, select it first. The same command uses your selection as the search term.
+
+Sometimes all you remember is *when you worked on it*. =M-x my-recentf= lets you browse recently opened files. With a numeric prefix of =1=, it limits the list to the current project. With =2=, it lists files touched by Git commits in the past ten days, including files you haven’t opened in Emacs.
+
+=M-x my-recent-directory= combines directories visited in Dired, directories containing recent files, and, when available, directory history from your shell. You don’t have to remember which tool you used to get there last time.
+
+*** Searching and replacing text
+Choose what to search for and where to look. Select a phrase to use it as the search text, or enter a pattern when prompted. The same selection can take you to a matching line in the current buffer (=, s s=), a file under the current directory (=, d d=), or a match elsewhere in the project (=, q q=).
+
+Project search has two stages. For example, run =M-x fastctags-grep= with no selection, enter a function name, and press =RET= to search the files. When the list of matches appears, type =test= to filter that list. The filter checks the whole entry, so it can match =test= in the file path as well as in the line itself. The editor doesn’t search the files again.
+
+To change several matches together, press =C-c C-o= (=embark-export=) while the results list is open, then =M-x wgrep-change-to-wgrep-mode= in the resulting Grep buffer. Edit and review the matching lines there. =M-x wgrep-finish-edit= *applies the changes and saves the affected files.* To discard the edits before applying them, run =M-x wgrep-abort-changes=.
+
+*** Navigating code and documents
+When you can see your destination, you can jump to it by typing a few characters. When you know the structure but not the location, follow that structure. For example, jump between an opening HTML tag and its closing tag, or use a document’s outline to go directly to a heading.
+
+To *find a definition*, place the cursor on a symbol and run =M-x fastctags-nav-find-tag-at-point=. This command needs a Ctags index. If the project has none, make sure Ctags is installed. You can then select the project root when prompted on your first jump or build the index in advance with =M-x fastctags-scan-code=.
+
+To *find occurrences*, use a text search. It works without an index and also finds matches in comments, documentation, and examples.
+
+A definition jump records where you came from. Use the jump history to retrace your steps, or set a bookmark if you want to return to a location later.
+
+*** Selecting and editing text
+In Vi-style editing, you combine an operator with a motion or a text object. This setup adds =ig=, a single text object for the contents of the innermost enclosing pair of =()=, =[]=, ={}=, or =<>=.
+
+In =lookup(items[index])=, =vig= selects =index= when the cursor is on =index=, and =items[index]= when it’s on =items=. You can use the same object to copy (=yig=) or change (=cig=) the contents. You choose the action; the editor identifies the delimiters.
+
+*** Completing and reusing text
+What you’ve already written is often the best source of completions. For a single word or symbol, you can draw on open buffers, a project’s symbol index, or a dictionary. For a longer passage, use the text you’ve typed so far to find an existing example.
+
+Suppose you remember that another file imports the same Python module you need. Type the beginning of the import and press =C-x C-l= to find matching lines in the project. The same technique works for a C header or a shell command. It only requires an example somewhere in the search scope. In a buffer without a file, the command searches open buffers instead.
+
+To reuse a whole block, type its opening line or part of it and run =M-x eacl-complete-multiline=. If the structure stays the same but the details change each time, make it a snippet with fields to fill in. For text you just copied or deleted, browse the kill ring.
+
+*** Managing buffers and windows
+Use buffers to keep work open and windows to decide what to see together. You can switch buffers by name, return to the previous buffer with =, b b=, or display two buffers side by side. Move between windows by direction or number, or scroll another window while keeping the cursor in the current one.
+
+Window layouts have their own history. Suppose you’re comparing two files and need more room to read one of them. Press =, f f= to give it the whole frame, then press the same keys again to restore the split. To keep a layout for later, give it a name with =M-x wg-create-workgroup= and reopen it with =M-x wg-open-workgroup=.
+
+*** Running external commands
+Use a shell command for a one-off operation, such as sorting selected lines. Use an interactive shell when you need to run a series of commands and keep the output around. In a Shell buffer, you can type part of an earlier command and press =M-n= to search your command history.
+
+For builds and tests, =M-x compile= runs the command in a directory and collects its output in a compilation buffer. When Emacs recognizes a diagnostic, you can jump from the message to the source location.
+
+If you regularly run a particular command after saving code, you can pair the command with a directory in =my-save-run-rules= in =~/.custom.el=. Saving a source file under that directory then triggers the command, subject to a minimum interval between runs. The rule list is empty by default.
+
+** How the configuration is organized
+*** Directory layout
+The repository normally lives in =~/.emacs.d/=. It contains the configuration and some of its dependencies. Emacs creates other files locally, and your personal configuration lives outside the repository.
+
+| Path                      | Role                                                          |
+|---------------------------+---------------------------------------------------------------|
+| =early-init.el=           | Sets up the initial frame and startup environment.             |
+| =init.el=                 | Selects and loads the configuration modules.                   |
+| =lisp/=                   | Contains the modules that define this setup’s behavior.        |
+| =site-lisp/=              | Contains libraries distributed with the repository.            |
+| =elpa/=                   | Holds packages installed locally by the Emacs package manager. |
+| =snippets/= and =misc/=   | Supply templates and resources such as word lists.            |
+| =docs/=                   | Contains the prerequisites, installation guide, and FAQ.      |
+| =custom-set-variables.el= | Stores settings saved through Emacs Customize.                |
+| =~/.custom.el=            | Holds your own hand-written settings, rules, and commands.     |
+
+*** Startup and initialization
+Emacs reads =early-init.el= before the main configuration. =init.el= then reads saved Customize settings, prepares shared utilities and packages, and loads modules from =lisp/=. Order matters where one module uses another. For example, the clipboard commands are available before the Vi key bindings refer to them.
+
+During normal startup, Emacs schedules =~/.custom.el= to load once it becomes idle. By then, the configuration modules have already read some settings. Other settings may take effect later, when you first use a library or run a command.
+
+*** Packages and external dependencies
+A feature can draw on Emacs itself, a package installed in =elpa/=, a library bundled in =site-lisp/=, or a program installed on your system. =lisp/init-elpa.el= specifies which packages to install. Bundled libraries travel with the repository, so updating packages through Emacs leaves those copies alone.
+
+This distinction matters when a command is available but needs another program to do its work. For example, the configuration includes commands for navigating a symbol index, but you need Ctags on your system to build one.
+
+*** Configuration modules
+Start in =lisp/= and choose a file according to what you want to understand or change.
+
+| Area                                               | Where to start                                                                          |
+|----------------------------------------------------+-----------------------------------------------------------------------------------------|
+| Shared functions, on-demand loading, and file types | =init-utils.el=, =init-autoload.el=, =init-file-type.el=                                |
+| Editing, navigation, and other shared commands      | =init-essential.el=, =init-misc.el=                                                     |
+| Vi-style editing with Evil, key bindings, and menus | [[file:lisp/init-evil.el][init-evil.el]], [[file:lisp/init-hydra.el][init-hydra.el]]                                                            |
+| Choosing candidates in the minibuffer               | =init-completing-read.el=                                                               |
+| Completing text as you type and checking spelling   | =init-company.el=, =init-spelling.el=                                                   |
+| Windows, directories, and the clipboard             | =init-windows.el=, =init-dired.el=, =init-clipboard.el=                                 |
+| Language and task-specific behavior                 | =init-python.el=, =init-cc-mode.el=, =init-org.el=, =init-git.el=, =init-term-mode.el= |
+
+*** How modules work together
+Consider the recent-file list. =init-misc.el= defines =my-recentf=, which decides which files to offer and opens the one you choose. =init-evil.el= binds =, r r= to that command. =init-hydra.el= adds it to a menu. The command uses the same minibuffer interface as other commands, configured in =init-completing-read.el=.
+
+This gives you a way to trace a feature through the repository. Use =C-h k= to find the command behind a key, then =C-h f= to read its documentation and follow the link to its definition. Search =lisp/= for the command name to find its other entry points.
+
+*** Personal customization
+Keep hand-written changes in =~/.custom.el= so you can update the repository independently. You can change a setting, supply rules such as =my-save-run-rules=, or replace a specific part of an operation. For example, =my-shell-directory-history-function= lets you supply directory history from a different shell tool while keeping the same directory picker.
+
+Searching =lisp/= for =defvar my-= turns up both settings and internal state, including caches and timers. Use =C-h v= to read the variable’s documentation. Look for a description of the choice it controls, then check where the module reads it.
+
+*When a setting takes effect depends on when the module reads it.* The directory picker checks the history function each time it runs, so changing that setting affects the next search. The spelling module chooses a program during startup, before =~/.custom.el= loads. If you set =my-force-to-use-hunspell= there, call =my-configure-ispell-parameters= immediately afterward to repeat that choice with the new setting.
 
 * Tips
 - Never turn off any bundled mode if it's on by default. Future version of Emacs may assume it's on. Tweak its flag in mode hook instead!
 - Git skills are *extremely useful*. Please read the chapters "Git Basics", "Git Branching", "Git Tools" from [[https://git-scm.com/book/en/][Pro Git]]
-- Many advanced features in this configuration is only enabled in my personal =~/.custom.el=. Grep =defvar my-.*= in =~/.emacs.d/lisp/= to find them.  You can start from =init-company.el= and =init-spelling.el=.
