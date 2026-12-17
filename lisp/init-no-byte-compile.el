@@ -4,7 +4,7 @@
 
 ;;; Code:
 
-(when (boundp 'evil-mode)
+(when (featurep 'evil)
   (general-imap ","
     (general-key-dispatch 'self-insert-command
       :timeout 0.5
