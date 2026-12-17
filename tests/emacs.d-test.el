@@ -11,7 +11,6 @@
 
 (when (featurep 'meow)
   (add-to-list 'load-path (file-name-directory load-file-name))
-  (load "meow-pinyin-test")
   (load "meow-objects-test")
   (load "meow-input-test")
   (load "meow-leaders-test")

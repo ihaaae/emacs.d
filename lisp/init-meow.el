@@ -84,6 +84,21 @@
   "'" 'repeat "<escape>" 'ignore "%" 'evilmi-jump-items-native
   "C-]" 'fastctags-nav-find-tag-at-point "M-." 'xref-find-definitions)
 
+(defun my-meow-insert-pair ()
+  "Handle kj and ,/ in Insert, replaying any unrelated event unchanged."
+  (interactive)
+  (let* ((comma (eq last-command-event ?,))
+         (next (let ((inhibit-quit t)) (read-event nil nil (if comma 0.5 0.3)))))
+    (cond
+     ((and comma (eq next ?/)) (my-toggle-input-method))
+     ((and (not comma) (eq next ?j)) (meow-insert-exit))
+     (t
+      (when next (push (cons t next) unread-command-events))
+      (call-interactively #'self-insert-command)))))
+
+(define-key meow-insert-state-keymap "k"
+            '(menu-item "" my-meow-insert-pair
+                        :filter (lambda (cmd) (unless current-input-method cmd))))
 (general-define-key :keymaps 'meow-insert-state-keymap
   "C-x C-n" 'my-meow-complete-line "C-x C-p" 'my-meow-complete-line
   "C-]" 'aya-expand "M-j" 'yas-expand)
