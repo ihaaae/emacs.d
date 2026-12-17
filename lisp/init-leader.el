@@ -16,7 +16,7 @@
   "ee" 'eval-expression
   "aa" 'copy-to-x-clipboard ; used frequently
   "aw" 'ace-swap-window
-  "af" 'ace-maximize-window
+  "af" 'ace-delete-other-windows
   "ac" 'aya-create
   "ae" 'my-aya-expand
   "ah" 'my-aya-expand-from-history
@@ -209,3 +209,8 @@
 
 (provide 'init-leader)
 ;;; init-leader.el ends here
+
+;; General expands the selected engine's keymaps into each binding.
+;; Local Variables:
+;; no-byte-compile: t
+;; End:
