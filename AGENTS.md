@@ -1,6 +1,6 @@
 # Working on this Emacs configuration
 
-**Read [Architecture in README.org](README.org#L42-L109) before changing behavior.** Check *Interaction model* and the relevant entry under *Fundamental operations* for what users expect. See [How the configuration is organized](README.org#L110-L159) for startup order, the module index, and personal overrides.
+**Read [Architecture in README.org](README.org#L42-L109) before changing behavior.** Check *Interaction model* and the relevant entry under *Fundamental operations* for what users expect. See [How the configuration is organized](README.org#L110-L164) for startup order, the module index, and personal overrides.
 
 Configuration modules live in `lisp/`. The repository ships the libraries in `site-lisp/`. For installed packages, look up the named symbols with `M-x find-function` or search `elpa/` for the indicated source file.
 
@@ -38,9 +38,10 @@ Check `C-h k` in the affected buffer and state. Two functions on `ffip-diff-mode
 
 ### Leader keys and General definers
 
-[general-create-definer](site-lisp/general/general.el#L1345-L1358) groups shared binding options. Compare the definitions in `init-evil.el`:
+[general-create-definer](site-lisp/general/general.el#L1345-L1358) groups shared binding options.
 
-- [The three shared definers](lisp/init-evil.el#L308-L320) set the prefixes and states before loading [the bindings](lisp/init-leader.el). [my-javascript-leader-def](lisp/init-evil.el#L469-L480) also specifies `js2-mode-map`.
+- Change shared prefixes and Evil states in [init-evil.el](lisp/init-evil.el#L308-L320). Change the commands bound under those prefixes in [init-leader.el](lisp/init-leader.el).
+- For a mode-specific prefix, see [my-javascript-leader-def](lisp/init-evil.el#L469-L480), which specifies `js2-mode-map`.
 - Search `lisp/` for calls to the definer before assigning a key. [init-ediff.el](lisp/init-ediff.el#L52-L63) also uses `my-space-leader-def`; the filename does not restrict those bindings to Ediff.
 
 ### Commands and their entry points
@@ -72,6 +73,8 @@ Text object (both bounds) ──────┘                └─> Visual se
 [init-evil.el · my-evil-define-and-bind-text-object](lisp/init-evil.el#L64-L85) registers paired definitions in `evil-inner-text-objects-map` and `evil-outer-text-objects-map`. Reuse it when two delimiter patterns suffice.
 
 ### How the configuration finds boundaries
+
+Change path and statement boundaries in [init-text-object.el](lisp/init-text-object.el). Change bracket matching and text object bindings in [init-evil.el](lisp/init-evil.el).
 
 | Object | Boundary calculation | Definitions and bindings in `init-evil.el` |
 | --- | --- | --- |
