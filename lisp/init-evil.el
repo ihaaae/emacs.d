@@ -8,6 +8,11 @@
 
 (evil-mode 1)
 
+;; Store more undo history to prevent loss of data
+(setq undo-limit 8000000
+      undo-strong-limit 12000000
+      undo-outer-limit 48000000)
+
 ;; {{ @see https://github.com/timcharper/evil-surround for tutorial
 (my-run-with-idle-timer 2 #'global-evil-surround-mode)
 (with-eval-after-load 'evil-surround
@@ -79,6 +84,8 @@
 ;; angular template
 (my-evil-define-and-bind-text-object "r" "{{" "}}")
 ;; }}
+
+(require-init 'init-text-object)
 
 ;; {{ Nearby file path as Evil text objects.
 ;; vif: select filename (inner)
@@ -183,6 +190,49 @@ COUNT BEG END TYPE INCLUSIVE is used."
   "gh" 'outline-up-heading
   (kbd "TAB") #'markdown-cycle)
 
+;; {{ specify major mode uses Evil (vim) NORMAL state or EMACS original state.
+;; You may delete this setup to use Evil NORMAL state always.
+(defvar my-initial-evil-state-per-major-mode
+  '((minibuffer-inactive-mode . emacs)
+    (calendar-mode . emacs)
+    (special-mode . emacs)
+    (Info-mode . emacs)
+    (term-mode . emacs)
+    (sdcv-mode . emacs)
+    (anaconda-nav-mode . emacs)
+    (log-edit-mode . emacs)
+    (vc-log-edit-mode . emacs)
+    (magit-log-edit-mode . emacs)
+    (erc-mode . emacs)
+    (diff-mode . emacs)
+    (ffip-diff-mode . normal)
+    (neotree-mode . emacs)
+    (gud-mode . emacs)
+    (help-mode . emacs)
+    (eshell-mode . emacs)
+    (shell-mode . emacs)
+    (agent-shell-mode . emacs)
+    (vterm-mode . emacs)
+    (xref--xref-buffer-mode . emacs)
+    (epa-key-list-mode . emacs)
+    (fundamental-mode . emacs)
+    (woman-mode . emacs)
+    (sr-mode . emacs)
+    (profiler-report-mode . emacs)
+    (dired-mode . emacs)
+    (compilation-mode . emacs)
+    (speedbar-mode . emacs)
+    (ffip-file-mode . emacs)
+    (messages-buffer-mode . normal)
+    (grep-mode . normal)
+    (js2-error-buffer-mode . emacs))
+  "Initial evil state per major mode.")
+;; }}
+
+(defvar my-initial-evil-state-per-buffer-name
+  '(("\\*AI " . emacs))
+  "Default evil state per buffer name.")
+
 ;; I prefer Emacs way after pressing ":" in evil-mode
 (define-key evil-ex-completion-map (kbd "C-a") #'move-beginning-of-line)
 (define-key evil-ex-completion-map (kbd "C-b") #'backward-char)
@@ -197,6 +247,17 @@ COUNT BEG END TYPE INCLUSIVE is used."
 (define-key evil-insert-state-map (kbd "C-x C-p") #'evil-complete-previous-line)
 (define-key evil-insert-state-map (kbd "C-]") #'aya-expand)
 
+(defun my-rjsx-jump-tag ()
+  "Wrapper of `rjsx-jump-tag'."
+  (when (string-match "</?>" (string-trim (evilmi-sdk-curline)))
+    (when (functionp #'rjsx-jump-tag)
+      (rjsx-jump-tag))))
+
+(with-eval-after-load 'rjsx-mode
+  (my-ensure 'evil-matchit)
+  (when (functionp #'evilmi-add-one-plugin-rule)
+    (evilmi-add-one-plugin-rule #'rjsx-mode #'my-rjsx-jump-tag)))
+
 ;; I learn this trick from ReneFroger, need latest expand-region
 ;; @see https://github.com/redguardtoo/evil-matchit/issues/38
 (define-key evil-visual-state-map (kbd "v") #'er/expand-region)
@@ -205,6 +266,7 @@ COUNT BEG END TYPE INCLUSIVE is used."
 (define-key evil-insert-state-map (kbd "M-j") #'yas-expand)
 (define-key evil-emacs-state-map (kbd "M-j") #'yas-expand)
 
+(local-require 'general)
 (general-evil-setup t)
 
 ;; {{
@@ -265,12 +327,69 @@ COUNT, BEG, END, TYPE is used.  If INCLUSIVE is t, the text object is inclusive.
 (advice-add 'evil-visualstar/begin-search :after #'my-cc-isearch-string)
 ;; }}
 
+;; {{ change modeline color by evil&ime state
+(defconst my-default-color (cons (face-background 'mode-line)
+                                 (face-foreground 'mode-line)))
+
+(defun my-show-evil-state ()
+  "Change modeline color to notify user evil current state."
+  (let ((color (cond
+                ((minibufferp)
+                 my-default-color)
+                (current-input-method
+                 '("#e80074" . "#ffffff"))
+                ((evil-insert-state-p)
+                 '("#e80000" . "#ffffff"))
+                ((evil-emacs-state-p)
+                 '("#444488" . "#ffffff"))
+                ((buffer-modified-p)
+                 '("#006fa0" . "#ffffff"))
+                (t
+                 my-default-color))))
+    (unless (equal (face-background 'mode-line) (car color))
+      (set-face-background 'mode-line (car color)))
+    (unless (equal (face-foreground 'mode-line) (cdr color))
+      (set-face-foreground 'mode-line (cdr color)))))
+(add-hook 'post-command-hook #'my-show-evil-state)
+;; }}
+
 ;; {{ evil-nerd-commenter
 (my-run-with-idle-timer 2 #'evilnc-default-hotkeys)
 (define-key evil-motion-state-map "gc" 'evilnc-comment-operator) ; same as doom-emacs
 (define-key evil-motion-state-map "gb" 'evilnc-copy-and-comment-operator)
 (define-key evil-motion-state-map "gy" 'evilnc-yank-and-comment-operator)
 
+(defun my-current-line-html-p (paragraph-region)
+  "Test if current line in PARAGRAPH-REGION is html."
+  (let* ((line (buffer-substring-no-properties (line-beginning-position)
+                                               (line-end-position)))
+         (re (format "^[ \t]*\\(%s\\)?[ \t]*</?[a-zA-Z]+"
+                     (regexp-quote (evilnc-html-comment-start)))))
+    ;; current paragraph does contain html tag
+    (and (>= (point) (car paragraph-region))
+         (string-match re line))))
+
+(defun my-evilnc-comment-or-uncomment-paragraphs (&optional num)
+  "Comment or uncomment NUM paragraphs which might contain html tags."
+  (interactive "p")
+  (my-ensure 'evil-nerd-commenter)
+  (let* ((paragraph-region (evilnc--get-one-paragraph-region))
+         (html-p (ignore-errors
+                   (or (save-excursion
+                         (sgml-skip-tag-backward 1)
+                         (my-current-line-html-p paragraph-region))
+                       (save-excursion
+                         (sgml-skip-tag-forward 1)
+                         (my-current-line-html-p paragraph-region))))))
+    (if html-p (evilnc-comment-or-uncomment-html-paragraphs num)
+      (evilnc-comment-or-uncomment-paragraphs num))))
+
+(defun my-imenu-comments ()
+  "Imenu display comments."
+  (interactive)
+  (when (fboundp 'evilnc-imenu-create-index-function)
+    (let* ((imenu-create-index-function 'evilnc-imenu-create-index-function))
+      (consult-imenu))))
 ;; }}
 
 ;; {{ `evil-matchit'
@@ -430,7 +549,3 @@ I'm not sure this is good idea.")
 
 (provide 'init-evil)
 ;;; init-evil.el ends here
-
-;; Local Variables:
-;; no-byte-compile: t
-;; End:

@@ -22,10 +22,8 @@ Please watch [[https://www.youtube.com/watch?v=oJTwQvgfgMM][Emacs Org-mode - a s
 You can visit [[http://www.emacswiki.org/emacs/][EmacsWiki]] for the solution. Newbies can ask for help at [[http://www.reddit.com/r/emacs/]].
 *** Step 5 (optional), improve your shell/cli skills
 You could read free books/guides at [[https://tldp.org/][The Linux Documentation Project]].
-** Modal editing
-Run =M-x meow-tutor= and see [[file:../README.org::*Selecting and editing text][the local object keys]]. This setup uses slash for inner objects, colon to reverse the selection, and backslash for Keypad.
-
-If you start with =EMACS_EDITOR=evil emacs=, these resources cover the optional Vim bindings:
+** Evil-mode tutorial
+Required for vim user,
 - Must read [[http://superuser.com/questions/246487/how-to-use-vimtutor][vimtutor]].
 - Optionally read [[https://evil.readthedocs.io/en/latest/index.html]]
 ** Methodology

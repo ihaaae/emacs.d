@@ -303,12 +303,17 @@ Some package cannot be downloaded automatically because of network problem.
 Run =M-x package-refresh-content=, restart Emacs, reinstall package.
 ** Use Flycheck or Flymake syntax check code
 Both packages are available but not activated.
-** Switch between Meow and native keys
-Press =C-z= in Normal to use native Emacs keys in the current buffer. Press it again to resume Meow. The initial mode rules live in =lisp/init-modal.el=. For example, Diff uses native keys while FFIP Diff starts in Normal.
-** Start with Evil instead of Meow
-Start a new Emacs process from a shell. An existing daemon keeps its original configuration.
-#+begin_src sh
-EMACS_EDITOR=evil emacs
+** Disable Vim key bindings
+By default EVIL (Vim emulation in Emacs) is used. Comment out line containing =(require 'init-evil)= in init.el to unload it.
+** Evil setup
+It's defined in =lisp/init-evil.el=. Press =C-z= to switch between Emacs and Vim key bindings.
+
+You could visit [[https://github.com/emacs-evil/evil/][its website]] to download its free ebook there.
+
+You can set =my-initial-evil-state-per-major-mode= to customize the initial evil state per major mode,
+#+begin_src elisp
+;; `diff-mode' uses Emacs original key bindings
+(push '(diff-mode . emacs) my-initial-evil-state-per-major-mode)
 #+end_src
 ** Chinese Input Method Editor
 This setup uses [[https://github.com/emacs-rime/rimel][Rimel]] with Flypy (小鹤音形). On macOS, first deploy Flypy in Squirrel and install the Xcode Command Line Tools. Start Emacs once to install the packages, quit it, then run =tools/setup-rime.sh= from the repository root.

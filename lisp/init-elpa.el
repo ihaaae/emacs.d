@@ -50,7 +50,6 @@
 (defvar melpa-include-packages
   '(ace-window ; latest stable is released on year 2014
     ace-pinyin
-    meow
     acp ; required by agent-shell
     agent-shell
     apheleia ; format code using proper cli tools
@@ -284,13 +283,14 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'web-mode)
 (require-package 'iedit)
 (require-package 'undo-tree)
-(if my-use-evil
-    (dolist (pkg '(evil evil-escape evil-exchange evil-find-char-pinyin
-                   evil-surround evil-visualstar))
-      (require-package pkg))
-  (require-package 'meow))
+(require-package 'evil)
+(require-package 'evil-escape)
+(require-package 'evil-exchange)
+(require-package 'evil-find-char-pinyin)
 (require-package 'evil-matchit)
 (require-package 'evil-nerd-commenter)
+(require-package 'evil-surround)
+(require-package 'evil-visualstar)
 (require-package 'undo-fu)
 (require-package 'keyfreq)
 (require-package 'adoc-mode) ; asciidoc files

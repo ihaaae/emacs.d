@@ -19,8 +19,6 @@
 (defvar rimel-disable-predicates)
 (defvar rimel--current-input-key)
 (defvar rimel-keymap)
-(declare-function evil-insert-state "evil-states")
-(declare-function evil-insert-state-p "evil-states")
 
 (setq default-input-method "rimel"
       liberime-user-data-dir (locate-user-emacs-file "var/rime/")
@@ -58,7 +56,7 @@
                     :box (:line-width 4 :color "#215BD0"))))
   (face-spec-set 'rimel-candidate-label-face
                  '((((type graphic)) :foreground "#888888")))
-  ;; Let Insert distinguish a literal comma from the binding , /.
+  ;; Let General distinguish a literal comma from the Insert binding , /.
   (add-to-list 'rimel-disable-predicates (lambda () (eq rimel--current-input-key ?,)))
   ;; Terminals send ASCII ESC rather than the graphical <escape> event.
   (add-to-list 'rimel-keymap '(27 . "<escape>")))
@@ -69,46 +67,17 @@
   (when (and my-macos-p (equal default-input-method "rimel")
              (not current-input-method) (not (file-readable-p liberime-module-file)))
     (user-error "Run tools/setup-rime.sh in your Emacs configuration directory first"))
-  (let ((enter-insert
-         (cond ((and (bound-and-true-p meow-mode)
-                     (not (meow-insert-mode-p)) (not (meow-motion-mode-p)))
-                #'meow-insert)
-               ((and (bound-and-true-p evil-mode) (not (evil-insert-state-p)))
-                #'evil-insert-state))))
-    (when enter-insert (funcall enter-insert))
-    ;; Either engine may already have restored the buffer's input method.
-    (unless (and enter-insert current-input-method) (toggle-input-method))))
+  (if (and (my-evil-mode-p) (not (evil-insert-state-p)))
+      (progn
+        (evil-insert-state)
+        ;; Evil may already have restored the buffer's input method.
+        (unless current-input-method (toggle-input-method)))
+    (toggle-input-method)))
 
 (defun my-report-input-method (&rest _args)
   "Report an active input method on entering Insert."
   (when current-input-method (message "IME on!")))
-
-(with-eval-after-load 'evil
-  (advice-add 'evil-insert-state :after #'my-report-input-method))
-
-(defvar-local my-meow-insert-input-method nil
-  "Input method suspended while this buffer is in a Meow command state.")
-
-(defun my-meow-suspend-input-method ()
-  "Suspend input on leaving Insert, but not when disabling Meow."
-  (when (and (bound-and-true-p meow-mode) current-input-method)
-    (setq my-meow-insert-input-method current-input-method)
-    (deactivate-input-method)))
-
-(defun my-meow-restore-input-method ()
-  "Resume this buffer's input method once on entering Insert."
-  (when (and my-meow-insert-input-method (not current-input-method))
-    (activate-input-method my-meow-insert-input-method))
-  (setq my-meow-insert-input-method nil)
-  (my-report-input-method))
-
-(with-eval-after-load 'meow
-  (add-hook 'meow-insert-exit-hook #'my-meow-suspend-input-method)
-  (add-hook 'meow-insert-enter-hook #'my-meow-restore-input-method)
-  ;; Initial state selection skips `meow-switch-state-hook'.
-  (add-hook 'meow-normal-mode-hook
-            (lambda () (when (meow-normal-mode-p) (my-meow-suspend-input-method))))
-  (define-key meow-insert-state-keymap "," #'my-meow-insert-pair))
+(advice-add 'evil-insert-state :after #'my-report-input-method)
 
 (global-set-key (kbd "C-\\") 'my-toggle-input-method)
 

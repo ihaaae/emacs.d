@@ -765,24 +765,22 @@ This function is written in pure Lisp and slow."
     (when item
       (car (split-string item "|" t)))))
 
-(declare-function evil-insert-state "evil-states")
-
-(defun my-enter-insert-for-snippet ()
-  "Enter Insert before expanding a snippet from a leader key."
-  (cond ((bound-and-true-p meow-normal-mode) (meow-insert))
-        ((and (bound-and-true-p evil-mode) (not (eq evil-state 'insert)))
-         (evil-insert-state))))
+(defun my-evil-mode-p ()
+  "Test if `evil-mode' is activated."
+  (and (boundp 'evil-mode) evil-mode))
 
 (defun my-aya-expand ()
-  "Expand an auto snippet."
+  "Make auto yasnippet work in `evil-mode'."
   (interactive)
-  (my-enter-insert-for-snippet)
+  (when (my-evil-mode-p)
+    (unless (eq evil-state 'insert) (evil-insert-state)))
   (call-interactively 'aya-expand))
 
 (defun my-aya-expand-from-history ()
-  "Expand an auto snippet from history."
+  "Make auto yasnippet work in `evil-mode'."
   (interactive)
-  (my-enter-insert-for-snippet)
+  (when (my-evil-mode-p)
+    (unless (eq evil-state 'insert) (evil-insert-state)))
   (call-interactively 'aya-expand-from-history))
 
 (provide 'init-utils)

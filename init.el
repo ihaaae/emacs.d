@@ -51,9 +51,6 @@
 (setq custom-file (expand-file-name "custom-set-variables.el" my-emacs-d))
 (load custom-file t t)
 
-(defconst my-use-evil (equal (getenv "EMACS_EDITOR") "evil")
-  "Use the previous editing configuration for this Emacs process.")
-
 (defun require-init (pkg &optional maybe-disabled)
   "Load PKG unless MAYBE-DISABLED and running in lightweight mode."
   (when (or (not maybe-disabled)
@@ -121,8 +118,8 @@
   ;; essential tools
   (require-init 'init-essential)
 
-  (require-init 'init-modal)
-  (require-init (if my-use-evil 'init-evil 'init-meow))
+  ;; use evil mode (vi key binding)
+  (require-init 'init-evil) ; init-evil dependent on init-clipboard
   (require-init 'init-hydra) ; hotkey is required everywhere
   (require-init 'init-company)
   (require-init 'init-completing-read)

@@ -345,14 +345,16 @@
 (add-hook 'dired-mode-hook 'dired-mode-hook-hydra-setup)
 ;; }}
 
-(defhydra my-hydra-zoom ()
-  "Zoom"
-  ("g" text-scale-increase "in")
-  ("l" text-scale-decrease "out")
-  ("r" (text-scale-set 0) "reset")
-  ("q" nil "quit"))
+;; increase and decrease font size in GUI emacs
+;; @see https://oremacs.com/download/london.pdf
 (when (display-graphic-p)
-  (global-set-key (kbd "<f2>") #'my-hydra-zoom/body))
+  ;; Since we already use GUI Emacs, f2 is definitely available
+  (defhydra my-hydra-zoom (global-map "<f2>")
+    "Zoom"
+    ("g" text-scale-increase "in")
+    ("l" text-scale-decrease "out")
+    ("r" (text-scale-set 0) "reset")
+    ("q" nil "quit")))
 
 ;; {{ @see https://github.com/abo-abo/hydra/blob/master/hydra-examples.el
 (defvar whitespace-mode nil)
