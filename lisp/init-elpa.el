@@ -4,6 +4,8 @@
 
 ;;; Code:
 
+(require 'package)
+
 (defun my-initialize-package ()
   "Package loading optimization.  No need to activate all the packages so early."
   ;; @see https://www.gnu.org/software/emacs/news/NEWS.27.1
