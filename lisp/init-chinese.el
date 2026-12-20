@@ -5,6 +5,10 @@
 
 ;;; Code:
 
+(when (and my-linux-p (fboundp 'set-fontset-font))
+  (dolist (script '(han cjk-misc))
+    (set-fontset-font t script (font-spec :family "Noto Sans Mono CJK SC") nil 'prepend)))
+
 (defvar liberime-user-data-dir)
 (defvar liberime-module-file)
 (defvar rimel-schema)

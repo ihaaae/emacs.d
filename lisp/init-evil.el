@@ -40,7 +40,7 @@
 
     ;; generic
     (push '(?/ . ("/" . "/")) evil-surround-pairs-alist))
-  (add-hook 'prog-mode-hook #'my-evil-surround-prog-mode-hook-setup))
+  (add-hook 'prog-mode-hook #'my-evd-prog-mode-hook-setup))
 ;; }}
 
 ;; {{ For example, press `viW*`
