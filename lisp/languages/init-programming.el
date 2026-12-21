@@ -4,8 +4,6 @@
 
 (require-package 'ws-butler)
 (require-package 'flycheck)
-(require-package 'apheleia)
-(require-package 'ast-grep)
 (require-package 'rainbow-delimiters)
 (require-package 'highlight-symbol)
 (require-package 'legalese)
@@ -53,13 +51,6 @@
     ;; show trailing spaces in a programming mod
     (setq show-trailing-whitespace t)))
 (add-hook 'prog-mode-hook #'my-generic-prog-mode-hook-setup)
-
-(use-package apheleia
-  :ensure t
-  :config
-  (push '(sh-mode . shfmt) apheleia-mode-alist))
-
-(use-package ast-grep :ensure t)
 
 ;; {{ treesit setup
 (my-ensure 'treesit)
@@ -132,10 +123,7 @@ If N > 0 and in js, only occurrences in current N lines are renamed."
   ;; This might speeds up Emacs if some some kind of auto-save package is used
   (setq flymake-no-changes-timeout 1))
 
-(my-comma-leader-def
-  "as" 'ast-grep-search
-  "ag" 'ast-grep-rewrite
-  "rv" 'my-rename-thing-at-point)
+(my-comma-leader-def "rv" 'my-rename-thing-at-point)
 
 (provide 'init-programming)
 ;;; init-programming.el ends here

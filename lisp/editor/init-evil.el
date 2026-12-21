@@ -15,8 +15,6 @@
 (require-package 'evil-nerd-commenter)
 (require-package 'evil-surround)
 (require-package 'evil-visualstar)
-(require-package 'undo-fu)
-(require-package 'undo-tree)
 (require-package 'expand-region) ; I prefer stable version
 (require-package 'iedit)
 (require-package 'avy)
@@ -25,7 +23,6 @@
 (autoload 'evilmr-replace-in-buffer "evil-mark-replace" "" t)
 (autoload 'evilmr-replace-in-defun "evil-mark-replace" "" t)
 (autoload 'evilmr-toggle-group-keyword-p "evil-mark-replace" "" t)
-(autoload 'vundo "vundo" "" t)
 (autoload 'combobulate-navigate-previous "combobulate" "" t)
 (autoload 'combobulate-navigate-next "combobulate" "" t)
 (autoload 'combobulate-navigate-up "combobulate" "" t)
@@ -33,11 +30,6 @@
 ;; My frequently used commands are listed here
 
 (evil-mode 1)
-
-;; Store more undo history to prevent loss of data
-(setq undo-limit 8000000
-      undo-strong-limit 12000000
-      undo-outer-limit 48000000)
 
 ;; {{ @see https://github.com/timcharper/evil-surround for tutorial
 (my-run-with-idle-timer 2 #'global-evil-surround-mode)
@@ -383,14 +375,6 @@ COUNT, BEG, END, TYPE is used.  If INCLUSIVE is t, the text object is inclusive.
 ;; press ",xx" to expand region
 ;; then press "char" to contract, "x" to expand
 (with-eval-after-load 'evil
-
-  ;; replace undo-tree with undo-fu
-  ;; @see https://github.com/emacs-evil/evil/issues/1074
-  (setq evil-undo-system 'undo-redo)
-  (define-key evil-normal-state-map "u" #'undo-fu-only-undo)
-  (define-key evil-normal-state-map (kbd "C-r") #'undo-fu-only-redo)
-  ;; @see https://www.reddit.com/r/emacs/comments/12arjtn/my_basic_keybinding_setup_for_emacs_with_evilmode/
-  (define-key evil-normal-state-map "U" 'undo-fu-only-redo)
 
   ;; initial evil state per major mode
   (dolist (p my-initial-evil-state-per-major-mode)

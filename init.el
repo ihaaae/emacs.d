@@ -95,6 +95,7 @@
   (require-init 'init-clipboard)
   (require-init 'init-evil)
   (require-init 'init-leader)
+  (require-init 'init-undo)
   (require-init 'init-linum-mode)
   (require-init 'init-keyfreq t)
   (require-init 'init-defaults t)
@@ -116,6 +117,7 @@
 
   ;; Languages and file formats.  Register specific modes after general ones.
   (require-init 'init-file-type)
+  (require-init 'init-yaml)
   (require-init 'init-web t)
   (require-init 'init-javascript t)
   (require-init 'init-markdown t)
@@ -131,6 +133,9 @@
   (require-init 'init-term-mode t)
   (require-init 'init-compile t)
   (require-init 'init-programming t)
+  (require-init 'init-apheleia t)
+  (require-init 'init-ast-grep t)
+  (require-init 'init-jupyter t)
   (require-init 'init-debug t)
   (require-init 'init-ai t)
   (require-init 'init-dired t)

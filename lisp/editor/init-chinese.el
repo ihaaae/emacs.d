@@ -94,7 +94,11 @@
 (my-comma-leader-def
   "/" 'my-toggle-input-method)
 
-(require 'init-no-byte-compile)
+(general-imap ","
+  (general-key-dispatch 'self-insert-command
+    :name my-insert-comma-or-toggle-input-method
+    :timeout 0.5
+    "/" 'my-toggle-input-method))
 
 (provide 'init-chinese)
 ;;; init-chinese.el ends here

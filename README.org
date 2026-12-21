@@ -150,11 +150,16 @@ Use this index for common changes. See [[file:init.el][init.el]] for the full st
 | [[file:lisp/core/init-defaults.el][init-defaults.el]]        | Sets editor defaults for normal startup. |
 | [[file:lisp/editor/init-chinese.el][init-chinese.el]]         | Configures the =rimel= input method and its interaction with Evil Insert state.        |
 | [[file:lisp/editor/init-evil.el][init-evil.el]]            | Sets initial Evil states and defines text objects. |
+| [[file:lisp/editor/init-undo.el][init-undo.el]]            | Sets undo history limits and binds =undo-fu= and =vundo= commands. |
 | [[file:lisp/editor/init-text-object.el][init-text-object.el]]     | Finds the boundaries of filenames, paths, and statements for Evil text objects.        |
 | [[file:lisp/editor/init-leader.el][init-leader.el]]          | Defines shared prefixes, their Evil states and Which-Key hints. |
 | [[file:lisp/editor/init-hydra.el][init-hydra.el]]           | Defines Hydra menus and the keys that work while each menu is active.                  |
 | [[file:lisp/ui/init-windows.el][init-windows.el]]         | Configures window layout history and commands for changing splits.                     |
 | [[file:lisp/tools/init-project.el][init-project.el]]        | Finds project files and recent files. |
+| [[file:lisp/languages/init-yaml.el][init-yaml.el]]          | Configures Imenu navigation in =yaml-mode=. |
+| [[file:lisp/tools/init-apheleia.el][init-apheleia.el]]      | Configures code formatting and selects =shfmt= for shell scripts. |
+| [[file:lisp/tools/init-ast-grep.el][init-ast-grep.el]]      | Binds structural search and rewrite commands. |
+| [[file:lisp/tools/init-jupyter.el][init-jupyter.el]]        | Installs the =jupyter= package on Linux and WSL. |
 | [[file:lisp/editor/init-search.el][init-search.el]]          | Configures search history, Pinyin search and Wgrep. |
 | [[file:lisp/tools/init-git.el][init-git.el]]                | Configures Magit and the Git menu. |
 | [[file:lisp/tools/init-dired.el][init-dired.el]]            | Configures Dired and recent directories. |

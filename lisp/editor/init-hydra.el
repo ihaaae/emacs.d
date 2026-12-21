@@ -24,7 +24,7 @@
     ("ii" imenu "Imenu")
     ("id" my-insert-date "Insert date string")
     ,@(when (featurep 'init-subtitles) '(("aa" my-srt-offset-subtitles-from-point "Adjust subtitle")))
-    ,@(when (featurep 'init-programming) '(("tt" apheleia-format-buffer "Format code")))
+    ,@(when (featurep 'init-apheleia) '(("tt" apheleia-format-buffer "Format code")))
     ("q" nil "Quit" :color red)
     ,@(when (featurep 'init-dictionary) my-dictionary-launcher-heads)
     ,@(when (featurep 'init-pomodoro) my-pomodoro-launcher-heads)

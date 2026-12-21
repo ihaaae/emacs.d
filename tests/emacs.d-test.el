@@ -5,8 +5,9 @@
 (require 'ert)
 (require 'cl-lib)
 
-(ert-deftest my-launcher-reflects-enabled-applications ()
-  (dolist (entry '((init-dictionary . "w") (init-pomodoro . "s1")))
+(ert-deftest my-launcher-reflects-enabled-modules ()
+  (dolist (entry '((init-dictionary . "w") (init-pomodoro . "s1")
+                   (init-apheleia . "tt")))
     (let ((binding (lookup-key my-hydra-launcher/keymap (cdr entry))))
       (if (featurep (car entry))
           (should (commandp binding))

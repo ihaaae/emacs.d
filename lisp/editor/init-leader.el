@@ -116,8 +116,6 @@
   "yp" 'cliphist-paste-item
   "yu" 'cliphist-select-item
 
-  ;; Undo, resume and repeat.
-  "su" 'vundo
   "fr" 'cmd-rewind-resume
 
   "ar" 'align-regexp
