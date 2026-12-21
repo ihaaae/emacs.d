@@ -5,6 +5,12 @@
 
 ;;; Code:
 
+(require-package 'posframe)
+(require-package 'rimel)
+
+(autoload 'my-chinese-sort-words "my-chinese" "")
+(autoload 'my-chinese-compare "my-chinese" "")
+
 (when (and my-linux-p (fboundp 'set-fontset-font))
   (dolist (script '(han cjk-misc))
     (set-fontset-font t script (font-spec :family "Noto Sans Mono CJK SC") nil 'prepend)))
@@ -84,6 +90,11 @@
 (advice-add 'evil-insert-state :after #'my-report-input-method)
 
 (global-set-key (kbd "C-\\") 'my-toggle-input-method)
+
+(my-comma-leader-def
+  "/" 'my-toggle-input-method)
+
+(require 'init-no-byte-compile)
 
 (provide 'init-chinese)
 ;;; init-chinese.el ends here

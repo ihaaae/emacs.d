@@ -5,9 +5,29 @@
 (require 'ert)
 (require 'cl-lib)
 
-(add-to-list 'load-path
-             (expand-file-name "../lisp" (file-name-directory load-file-name)))
-(require 'init-spelling)
+(ert-deftest my-launcher-reflects-enabled-applications ()
+  (dolist (entry '((init-gnus . "bb") (init-emms . "R")
+                   (init-dictionary . "w") (init-pomodoro . "s1")))
+    (let ((binding (lookup-key my-hydra-launcher/keymap (cdr entry))))
+      (if (featurep (car entry))
+          (should (commandp binding))
+        (should-not (commandp binding)))))
+  (should (commandp (lookup-key my-hydra-launcher/keymap "f"))))
+
+(ert-deftest my-rss-requires-mail-and-browser ()
+  (unless (and (featurep 'init-gnus) (featurep 'init-browser))
+    (should-not (featurep 'init-rss)))
+  (when (featurep 'init-gnus)
+    (require 'gnus-art)
+    (should (eq (featurep 'init-rss)
+                (commandp (lookup-key my-hydra-gnus-article/keymap "d"))))))
+
+(ert-deftest my-org-keeps-browser-binding-with-pdf-enabled ()
+  (skip-unless (and (featurep 'init-org) (featurep 'init-browser)))
+  (with-temp-buffer
+    (org-mode)
+    (evil-normal-state)
+    (should (eq (key-binding (kbd "; g h")) 'my-browser-hacker-search))))
 
 (ert-deftest my-visual-search-uses-selected-filename ()
   (save-window-excursion
@@ -49,6 +69,7 @@
     (should (commandp (key-binding (kbd "SPC n"))))))
 
 (ert-deftest my-input-method-keeps-evil-escape-local ()
+  (skip-unless (featurep 'init-chinese))
   ;; Exercise Evil's restore path without needing a native module on CI.
   (let ((default-input-method "latin-1-prefix")
         (input-method-history nil))
@@ -69,6 +90,7 @@
       (should-not current-input-method))))
 
 (ert-deftest my-spell-check-buffer-reports-missing-backend ()
+  (skip-unless (featurep 'init-spelling))
   (cl-letf (((symbol-value 'ispell-program-name) nil)
             ((symbol-function 'executable-find) (lambda (_program) nil)))
     (let ((error-data (should-error (my-spell-check-buffer) :type 'user-error)))
@@ -76,6 +98,7 @@
                               (error-message-string error-data))))))
 
 (ert-deftest my-spell-check-buffer-runs-wucuo-in-normal-mode ()
+  (skip-unless (featurep 'init-spelling))
   (let (checked-mode)
     (cl-letf (((symbol-value 'ispell-program-name) "aspell")
               ((symbol-function 'executable-find) (lambda (_program) "/fake/aspell"))

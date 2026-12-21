@@ -4,6 +4,15 @@
 
 ;;; Code:
 
+(require-package 'git-timemachine)
+(require-package 'git-link)
+(require-package 'git-modes)
+(require-package 'fringe-helper)
+(require-package 'magit)
+
+(autoload 'vc-msg-show "vc-msg" t)
+(autoload 'global-git-gutter-mode "git-gutter" "" t)
+
 ;; ;; {{ Solution 1: disable all vc backends
 ;; @see http://stackoverflow.com/questions/5748814/how-does-one-disable-vc-git-in-emacs
 ;; (setq vc-handled-backends nil)
@@ -434,6 +443,149 @@ If LEVEL > 0, find file in previous LEVEL commit."
   (interactive)
   (let ((fastctags-use-git-grep-p t))
     (call-interactively #'fastctags-grep)))
+
+;; {{ vc-msg
+(defun my-vc-msg-hook-setup (vcs-type commit-info)
+  "Set up vc with VCS-TYPE and COMMIT-INFO."
+  ;; copy commit id to clipboard
+  (ignore vcs-type)
+  (my-pclip (plist-get commit-info :id)))
+(add-hook 'vc-msg-hook #'my-vc-msg-hook-setup)
+
+(defun my-vc-msg-show-code-setup ()
+  "Use `ffip-diff-mode' instead of `diff-mode'."
+  (my-ensure 'find-file-in-project)
+  (ffip-diff-mode))
+(add-hook 'vc-msg-show-code-hook #'my-vc-msg-show-code-setup)
+;; }}
+
+;; from http://emacsredux.com/blog/2013/05/04/rename-file-and-buffer/
+(defun my-vc-rename-file-and-buffer ()
+  "Rename the current buffer and file it is visiting."
+  (interactive)
+  (let* ((filename (buffer-file-name)))
+    (cond
+     ((not (and filename (file-exists-p filename)))
+      (message "Buffer is not visiting a file!"))
+     (t
+      (let* ((new-name (read-file-name "New name: " filename)))
+        (cond
+         ((vc-backend filename) (vc-rename-file filename new-name))
+         (t
+          (rename-file filename new-name t)
+          (rename-buffer new-name)
+          (set-visited-file-name new-name)
+          (set-buffer-modified-p nil))))))))
+
+(defun my-vc-copy-file-and-rename-buffer ()
+  "Copy the current buffer and file it is visiting.
+If the old file is under version control, the new file is added into
+version control automatically."
+  (interactive)
+  (let* ((filename (buffer-file-name)))
+    (cond
+     ((not (and filename (file-exists-p filename)))
+      (message "Buffer is not visiting a file!"))
+     (t
+      (let* ((new-name (read-file-name "New name: " filename)))
+        (copy-file filename new-name t)
+        (rename-buffer new-name)
+        (set-visited-file-name new-name)
+        (set-buffer-modified-p nil)
+        (when (vc-backend filename)
+          (vc-register)))))))
+
+;; {{ git-gutter, @see https://github.com/abo-abo/hydra/wiki/Git-gutter
+(defhydra my-hydra-git (:body-pre
+                        (progn
+                          (git-gutter-mode 1)
+                          (setq git-link-use-commit t))
+                        :after-exit (setq git-link-use-commit nil)
+                        :color blue)
+  "
+Git:
+[_dd_] Diff               [_ri_] Rebase closest
+[_dc_] Diff staged        [_s_] Show commit
+[_dr_] Diff range         [_rr_] Reset gutter
+[_au_] Add modified       [_rh_] Gutter => HEAD
+[_cc_] Commit             [_l_] Log selected/file
+[_ca_] Amend              [_b_] Branch&Ref
+[_ja_] Amend silent       [_k_] Git commit link
+[_tt_] Stash              [_Q_] Quit gutter
+[_ta_] Apply stash        [_cr_] Cherry pick from reflog
+[_f_] Find file in commit [_g_] Status
+[_nn_] New commit
+[_na_] Amend commit
+"
+  ("ri" my-git-rebase-interactive)
+  ("rr" my-git-gutter-reset-to-default)
+  ("rh" my-git-gutter-reset-to-head-parent)
+  ("s" my-git-show-commit)
+  ("l" magit-log-buffer-file)
+  ("b" magit-show-refs)
+  ("k" git-link)
+  ("g" magit-status)
+  ("ta" magit-stash-apply)
+  ("tt" magit-stash)
+  ("dd" magit-diff-dwim)
+  ("dc" magit-diff-staged)
+  ("dr" (magit-diff-range (my-git-commit-id)))
+  ("cc" magit-commit-create)
+  ("ca" magit-commit-amend)
+  ("nn" my-git-commit-create)
+  ("na" my-git-commit-amend)
+  ("ja" (my-git-commit-amend t))
+  ("au" magit-stage-modified)
+  ("Q" my-git-gutter-toggle)
+  ("f" my-git-find-file-in-commit)
+  ("cr" my-git-cherry-pick-from-reflog)
+  ("q" nil))
+(global-set-key (kbd "C-c C-g") 'my-hydra-git/body)
+;; }}
+
+(defun my-git-commit-id ()
+  "Select commit id from current branch."
+  (let* ((git-cmd "git --no-pager log --date=short --pretty=format:'%h|%ad|%s|%an'")
+         (collection (my-nonempty-lines (shell-command-to-string git-cmd)))
+         (item (let ((vertico-sort-function nil))
+                 (completing-read "git log:" collection))))
+    (when item
+      (car (split-string item "|" t)))))
+
+(my-comma-leader-def
+  "xg" 'magit-status
+  ;; Shorten C-x v v and C-x v g in two different ways.
+  "xv" 'vc-next-action
+  "vg" 'vc-annotate
+
+  "xd" 'magit-file-dispatch
+  "xp" 'magit-dispatch
+  "gg" 'my-git-grep
+  ;; Git and version control (see also xg, xd, xp, xv, vg and gg).
+  "gf" 'my-git-find-file
+  "gd" 'ffip-show-diff-by-description ; find-file-in-project 5.3.0+
+  "vf" 'my-vc-rename-file-and-buffer
+  "vc" 'my-vc-copy-file-and-rename-buffer
+  "va" 'git-add-current-file
+  "vk" 'git-checkout-current-file
+  "vm" 'vc-msg-show
+  "v=" 'git-gutter:popup-hunk
+  "ih" 'my-git-goto-gutter
+  ;; p: previous; n: next; w: hash; W: complete hash; g: nth version; q: quit
+  "tm" 'my-git-timemachine)
+
+(my-space-leader-def
+  ;; Next / previous.  See also the SPC n/p bindings in init-ediff.el.
+  "n" (lambda ()
+        (interactive)
+        (if (derived-mode-p 'diff-mode) (my-search-next-diff-hunk)
+          (my-search-next-merge-conflict)))
+  "p" (lambda ()
+        (interactive)
+        (if (derived-mode-p 'diff-mode) (my-search-prev-diff-hunk)
+          (my-search-prev-merge-conflict)))
+
+  "g" 'my-hydra-git/body)
 
 (provide 'init-git)
 ;;; init-git.el ends here

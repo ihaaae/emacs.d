@@ -149,7 +149,7 @@
               (unless (my-buffer-file-temp-p)
                 (local-set-key (kbd "C-c M-o") #'org-mime-org-buffer-htmlize)))))
 
-(with-eval-after-load 'init-misc
+(with-eval-after-load 'init-defaults
   (add-to-list 'my-auto-save-exclude-major-mode-list 'message-mode))
 
 (dolist (mode '(gnus-group-mode gnus-summary-mode gnus-article-mode))

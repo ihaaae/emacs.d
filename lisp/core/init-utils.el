@@ -420,22 +420,6 @@ If STEP is 1,  search in forward direction, or else in backward direction."
         (forward-char step))
       (point))))
 
-(defun my-comint-current-input-region ()
-  "Region of current shell input."
-  (cons (process-mark (get-buffer-process (current-buffer)))
-        (line-end-position)))
-
-(defun my-comint-kill-current-input ()
-  "Kill current input in shell."
-  (interactive)
-  (let* ((region (my-comint-current-input-region)))
-    (kill-region (car region) (cdr region))))
-
-(defun my-comint-current-input ()
-  "Get current input in shell."
-  (let* ((region (my-comint-current-input-region)))
-    (string-trim (buffer-substring-no-properties (car region) (cdr region)))))
-
 (defun my-create-range (&optional inclusive)
   "Return range by font face.  Copied from 3rd party package evil-textobj.
 INCLUSIVE is used."
@@ -662,32 +646,9 @@ PREFIX is prepended to nested item names."
   (goto-char (point-min))
   (forward-line (1- n)))
 
-(defun my-git-commit-id ()
-  "Select commit id from current branch."
-  (let* ((git-cmd "git --no-pager log --date=short --pretty=format:'%h|%ad|%s|%an'")
-         (collection (my-nonempty-lines (shell-command-to-string git-cmd)))
-         (item (let ((vertico-sort-function nil))
-                 (completing-read "git log:" collection))))
-    (when item
-      (car (split-string item "|" t)))))
-
 (defun my-evil-mode-p ()
   "Test if `evil-mode' is activated."
   (and (boundp 'evil-mode) evil-mode))
-
-(defun my-aya-expand ()
-  "Make auto yasnippet work in `evil-mode'."
-  (interactive)
-  (when (my-evil-mode-p)
-    (unless (eq evil-state 'insert) (evil-insert-state)))
-  (call-interactively 'aya-expand))
-
-(defun my-aya-expand-from-history ()
-  "Make auto yasnippet work in `evil-mode'."
-  (interactive)
-  (when (my-evil-mode-p)
-    (unless (eq evil-state 'insert) (evil-insert-state)))
-  (call-interactively 'aya-expand-from-history))
 
 (provide 'init-utils)
 ;;; init-utils.el ends here

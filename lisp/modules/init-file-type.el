@@ -4,6 +4,24 @@
 
 ;;; Code:
 
+(require-package 'csv-mode)
+(require-package 'kotlin-mode)
+(require-package 'yaml-mode)
+(require-package 'textile-mode)
+(require-package 'groovy-mode)
+(require-package 'adoc-mode) ; asciidoc files
+(require-package 'vimrc-mode)
+(require-package 'rust-mode)
+(require-package 'graphql-mode)
+(require-package 'dockerfile-mode)
+(require-package 'glsl-mode)
+(require-package 'rvm)
+
+(autoload 'rainbow-mode "rainbow-mode" nil t)
+(autoload 'csv-nav-mode "csv-nav-mode" "Major mode for navigating comma-separated value files." t)
+(autoload 'csv-mode "csv-mode" "Major mode for comma-separated value files." t)
+(autoload 'textile-mode "textile-mode" "Mode for editing Textile documents" t)
+
 ;;; {{ shell and conf
 (my-add-auto-mode 'conf-mode
                   "\\.[^b][^a][a-zA-Z]*rc\\'"
@@ -23,16 +41,6 @@
                   "yarn\\.lock\\'")
 ;; }}
 
-
-;; {{ lisp like language
-;; racket
-(my-add-auto-mode 'lisp-mode "\\.rkt\\'")
-(my-add-auto-mode 'emacs-lisp-mode
-                  "\\.emacs-project\\'"
-                  "archive-contents\\'"
-                  "\\.emacs_workgroups\\'"
-                  "\\.emacs\\.bmk\\'" )
-;; }}
 
 ;; {{ ruby
 (my-add-auto-mode 'ruby-mode
@@ -91,49 +99,20 @@
 
 (my-add-auto-mode 'tcl-mode "Portfile\\'")
 
-;; {{ web/html
-(my-add-auto-mode 'web-mode
-                  "\\.\\(cmp\\|app\\|page\\|component\\|wp\\|vue\\|tmpl\\|php\\|module\\|inc\\|hbs\\|tpl\\|[gj]sp\\|as[cp]x\\|mustache\\|djhtml\\|ftl\\|[rp]?html?\\|xul?\\|eex?\\|xml\\|jst\\|ejs\\|erb\\|rbxlx\\|plist\\|tsx\\)\\'")
-;; }}
-
 (my-add-auto-mode 'dockerfile-mode
                   "Dockerfile"
                   "\\.dockerfile"
                   "Containerfile")
 (put 'dockerfile-image-name 'safe-local-variable #'stringp)
 
-;; {{js
-(my-add-auto-mode 'js-mode
-                  "\\.ja?sonc?\\'"
-                  "\\.pac\\'"
-                  "\\.jshintrc\\'")
-
-;; javascript
-(my-add-auto-mode 'js2-mode "\\.m?js\\(\\.erb\\)?\\'")
-;; JSX
-(my-add-auto-mode 'rjsx-mode
-                  "\\.[j]sx\\'"
-                  "components\\/.*\\.js\\'")
-;; mock file
-(my-add-auto-mode 'js-mode "\\.mock.js\\'")
-(my-add-interpreter-mode 'js2-mode "node")
-
-(my-add-auto-mode 'typescript-mode "\\.ts\\'")
-
-(my-add-auto-mode 'lua-mode "\\.luau?\\'")
-
-(my-add-auto-mode 'markdown-mode "\\.\\(m[k]d\\|markdown\\)\\'")
-
-(my-add-auto-mode 'snippet-mode "\\.yasnippet\\'")
-
-;; python
-(my-add-interpreter-mode 'python-mode "python")
-
+;; {{ csv
+(setq csv-separators '("," ";" "|" " "))
 ;; }}
 
-;; `css-mode' has better imenu support and won't force flymake to create rubbish files.
-;; besides, scss/sass is outdated. We use postcss or css in js these days.
-(my-add-auto-mode 'css-mode "\\.scss\\'")
+(with-eval-after-load 'yaml-mode
+  (setq yaml-imenu-generic-expression
+        '((nil  "^\\(:?[0-9a-zA-Z_-]+\\):" 1)
+          (nil  "^ *\\([A-Z][0-9A-Z_-]+\\):" 1))))
 
 (provide 'init-file-type)
 ;;; init-file-type.el ends here

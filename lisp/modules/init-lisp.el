@@ -4,6 +4,22 @@
 
 ;;; Code:
 
+(require-package 'paredit)
+(require-package 'elpa-mirror)
+(require-package 'package-lint) ; for package developer only
+
+(autoload 'elpamr-create-mirror-for-installed "elpa-mirror" "" t)
+
+;; {{ lisp like language
+;; racket
+(my-add-auto-mode 'lisp-mode "\\.rkt\\'")
+(my-add-auto-mode 'emacs-lisp-mode
+                  "\\.emacs-project\\'"
+                  "archive-contents\\'"
+                  "\\.emacs_workgroups\\'"
+                  "\\.emacs\\.bmk\\'" )
+;; }}
+
 (defun my-show-scratch-buffer-message ()
   "Show something in scratch buffer."
   (let* ((fortune-prog (or (executable-find "fortune-zh")

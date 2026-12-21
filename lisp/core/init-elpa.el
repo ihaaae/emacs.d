@@ -220,88 +220,11 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 
 (require-package 'compat)
 (require-package 'async)
-(require-package 'avy)
 (require-package 'popup) ; some old package need it
-(require-package 'auto-yasnippet)
-(require-package 'csv-mode)
-(require-package 'expand-region) ; I prefer stable version
-(require-package 'fringe-helper)
-(require-package 'wgrep)
 (require-package 'request)
-(require-package 'lua-mode)
-(require-package 'kotlin-mode)
-(require-package 'yaml-mode)
-(require-package 'paredit)
-(require-package 'findr)
-(require-package 'diredfl) ; font lock for `dired-mode'
-(require-package 'pinyinlib)
-(require-package 'find-by-pinyin-dired)
-(require-package 'jump)
-(require-package 'nvm)
-(require-package 'writeroom-mode)
-(require-package 'haml-mode)
-(require-package 'markdown-mode)
-(require-package 'htmlize) ; prefer stable version
-(require-package 'jade-mode)
 (require-package 'diminish)
 (require-package 'scratch)
-(require-package 'rainbow-delimiters)
-(require-package 'textile-mode)
-(require-package 'git-timemachine)
-(require-package 'exec-path-from-shell)
-(require-package 'find-file-in-project)
-(require-package 'sudo-edit)
 (require-package 'command-log-mode)
-(require-package 'regex-tool)
-(require-package 'groovy-mode)
-(require-package 'winum)
-(require-package 'unfill)
-(require-package 'buffer-move)
-(require-package 'ace-window)
-(require-package 'cmake-mode)
-(require-package 'cpputils-cmake)
-;; rvm-open-gem to get gem's code
-(require-package 'rvm)
-;; C-x r l to list bookmarks
-(require-package 'js-doc)
-(require-package 'js2-mode)
-(require-package 'rjsx-mode)
-(require-package 'tagedit)
-(require-package 'git-link)
-(require-package 'cliphist)
-(require-package 'yasnippet)
-(require-package 'yasnippet-snippets)
-(require-package 'company)
-(require-package 'native-complete)
-(require-package 'company-prescient)
-(require-package 'pyvenv)
-(require-package 'legalese)
-;; (require-package 'git-gutter) ; use my patched version
-(require-package 'neotree)
-(require-package 'web-mode)
-(require-package 'iedit)
-(require-package 'undo-tree)
-(require-package 'evil)
-(require-package 'evil-escape)
-(require-package 'evil-exchange)
-(require-package 'evil-find-char-pinyin)
-(require-package 'evil-matchit)
-(require-package 'evil-nerd-commenter)
-(require-package 'evil-surround)
-(require-package 'evil-visualstar)
-(require-package 'undo-fu)
-(require-package 'keyfreq)
-(require-package 'adoc-mode) ; asciidoc files
-(require-package 'shackle)
-(require-package 'toc-org)
-(require-package 'elpa-mirror)
-;; {{ @see https://pawelbx.github.io/emacs-theme-gallery/
-(require-package 'color-theme)
-(require-package 'vimrc-mode)
-(require-package 'rust-mode)
-(require-package 'typescript-mode)
-(require-package 'posframe)
-(require-package 'rimel)
 (require-package 'esup)
 
 ;; {{ Fixed expiring GNU ELPA keys
@@ -312,77 +235,6 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'gnu-elpa-keyring-update)
 ;; }}
 
-;; org => ppt
-(require-package 'org-re-reveal)
-
-(require-package 'git-modes)
-(require-package 'ace-pinyin)
-(require-package 'which-key)
-(require-package 'highlight-symbol)
-(require-package 'wc-mode)
-(require-package 'helpful)
-(require-package 'ws-butler)
-(require-package 'sage-shell-mode)
-(require-package 'graphql-mode)
-(require-package 'ob-sagemath)
-(require-package 'vterm)
-(require-package 'dockerfile-mode)
-(require-package 'gptel)
-(require-package 'flycheck)
-(require-package 'apheleia)
-(require-package 'agent-shell)
-(require-package 'vertico)
-(require-package 'consult)
-(require-package 'orderless)
-(require-package 'embark)
-(require-package 'embark-consult)
-(require-package 'glsl-mode)
-(require-package 'package-lint) ; for package developer only
-(require-package 'ast-grep)
-(require-package 'macher)
-
-;; magit sometime use packages which not released yet
-;; so we place it at the end to make sure other packages are installed first
-(require-package 'magit)
-
-(defvar my-color-themes
-  '(afternoon-theme
-    alect-themes
-    color-theme-sanityinc-solarized
-    color-theme-sanityinc-tomorrow
-    darktooth-theme
-    doom-themes
-    dracula-theme
-    gotham-theme
-    gruber-darker-theme
-    gruvbox-theme
-    inkpot-theme
-    kaolin-themes
-    leuven-theme
-    material-theme
-    modus-themes
-    organic-green-theme
-    solarized-theme
-    spacemacs-theme
-    subatomic-theme
-    tangotango-theme
-    tao-theme)
-  "Color themes for this setup.")
-
-
-;; speed up CI
-(unless my-disable-idle-timer
-  ;; most popular 100 themes
-  (dolist (theme my-color-themes)
-    (require-package theme)))
-
-;; }}
-
-;; {{ trivial packages which has extra dependency
-(when (or my-linux-p my-wsl-p)
-  ;; extra linux cli tools are required
-  (require-package 'jupyter))
-;; }}
 
 ;; kill buffer without my confirmation
 (setq kill-buffer-query-functions (delq 'process-kill-buffer-query-function kill-buffer-query-functions))

@@ -4,6 +4,15 @@
 
 ;;; Code:
 
+(require-package 'pyvenv)
+
+(autoload 'doctest-mode "doctest-mode" "Python doctest editing mode." t)
+
+;; python
+(my-add-interpreter-mode 'python-mode "python")
+
+;; }}
+
 (defun my-python-mode-setup ()
   "Setup Python editing."
   (unless (or (my-buffer-file-temp-p)
@@ -56,6 +65,9 @@
 (add-hook 'python-mode-hook #'eglot-ensure)
 (add-hook 'python-ts-mode-hook #'eglot-ensure)
 
+
+(my-comma-leader-def
+  "runpy" 'run-python)
 
 (provide 'init-python)
 ;;; init-python.el ends here

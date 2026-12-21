@@ -4,6 +4,8 @@
 
 ;;; Code:
 
+(autoload 'wucuo-start "wucuo" "" t)
+
 (defvar ispell-program-name)
 
 (defvar my-default-spell-check-language "en_US"
@@ -199,6 +201,11 @@ ORIG-FUNC and ARGS are used."
   ;; check buffer or visible region only
   ;; spell check buffer every 30 seconds
   (setq wucuo-update-interval 2))
+
+(my-comma-leader-def
+  "fb" 'my-spell-check-buffer
+  "fe" 'flyspell-goto-next-error
+  "fa" 'flyspell-auto-correct-word)
 
 (provide 'init-spelling)
 ;;; init-spelling.el ends here

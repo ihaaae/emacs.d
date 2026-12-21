@@ -80,61 +80,66 @@
 ;; Which means on every .el and .elc file loaded during start up, it has to runs those regexps against the filename.
 (let ((file-name-handler-alist nil))
 
-  (require-init 'init-autoload) ; packages in site-lisp/ can be required
-  ;; `package-initialize' takes 35% of startup time
-  ;; need check https://github.com/hlissner/doom-emacs/wiki/FAQ#how-is-dooms-startup-so-fast for solution
-  (require-init 'init-modeline)
+  ;; Startup infrastructure.  A second argument of t skips the module in Ediff.
   (require-init 'init-utils)
-  (require-init 'init-file-type)
   (require-init 'init-elpa)
-
-  ;; @see https://github.com/hlissner/doom-emacs/wiki/FAQ
-  ;; Adding directories under "site-lisp/" to `load-path' could slow down startup
   (my-add-subdirs-to-load-path (file-name-as-directory my-site-lisp-dir))
+  (require-init 'init-environment)
 
-  ;; Any file use flyspell should be initialized after init-spelling.el
+  ;; Set up the shared editing commands and prefixes before binding module keys.
+  (require-init 'init-modeline)
+  (require-init 'init-theme)
+  (require-init 'init-clipboard)
+  (require-init 'init-evil)
+  (require-init 'init-leader)
+  (require-init 'init-linum-mode)
+  (require-init 'init-keyfreq t)
+  (require-init 'init-defaults t)
+  (require-init 'init-windows)
+  (require-init 'init-shackle t)
+  (require-init 'init-editing)
+  (require-init 'init-search)
+  (require-init 'init-project)
   (require-init 'init-spelling t)
+  (require-init 'init-company)
+  (require-init 'init-completing-read)
+  (require-init 'init-yasnippet)
+  (require-init 'init-chinese t)
   (require-init 'init-ibuffer t)
   (require-init 'init-bookmark)
-  (require-init 'init-windows)
+  (require-init 'init-session t)
+  (require-init 'init-help t)
+  (require-init 'init-writing t)
+
+  ;; Languages and file formats.  Register specific modes after general ones.
+  (require-init 'init-file-type)
+  (require-init 'init-web t)
   (require-init 'init-javascript t)
+  (require-init 'init-markdown t)
+  (require-init 'init-science t)
   (require-init 'init-org t)
   (require-init 'init-python t)
   (require-init 'init-lisp t)
-  (require-init 'init-yasnippet)
   (require-init 'init-cc-mode t)
-  (require-init 'init-linum-mode)
-  (require-init 'init-git)
-  (require-init 'init-clipboard)
+  (require-init 'init-lua t)
+  (require-init 'init-subtitles t)
+
+  ;; Development tools and file management.
   (require-init 'init-term-mode t)
-  (require-init 'init-chinese t) ;; cannot be idle-required
-  ;; need statistics of keyfreq asap
-  (require-init 'init-keyfreq t)
-
-  ;; projectile costs 7% startup time
-
-  ;; don't play with color-theme in light weight mode
-  ;; color themes are already installed in `init-elpa.el'
-  (require-init 'init-theme)
-
-  ;; essential tools
-  (require-init 'init-essential)
-
-  ;; use evil mode (vi key binding)
-  (require-init 'init-evil) ; init-evil dependent on init-clipboard
-  (require-init 'init-company)
-  (require-init 'init-completing-read)
-
-  ;; tools nice to have
+  (require-init 'init-compile t)
+  (require-init 'init-programming t)
+  (require-init 'init-debug t)
   (require-init 'init-ai t)
+  (require-init 'init-dired t)
+  (require-init 'init-git)
+
+  ;; Optional applications.
   (require-init 'init-dictionary t)
   (require-init 'init-emms t)
   (require-init 'init-browser t)
   (require-init 'init-contacts t)
   (require-init 'init-gnus t)
   (when (and (featurep 'init-gnus) (featurep 'init-browser)) (require-init 'init-rss t))
-  (require-init 'init-shackle t)
-  (require-init 'init-dired t)
   (require-init 'init-pdf t)
   (require-init 'init-pomodoro t)
   (require-init 'init-epub t)
@@ -143,15 +148,14 @@
   (require-init 'init-pulseaudio-control t)
   (require-init 'init-qrencode t)
   (require-init 'init-chirp t)
-  (require-init 'init-misc t)
+
+  ;; Build the shared menu from the enabled modules.
   (require-init 'init-hydra)
 
   ;; ediff configuration should be last so it can override
   ;; the key bindings in previous configuration
   (when my-lightweight-mode-p
     (require-init 'init-ediff))
-
-  (require-init 'init-no-byte-compile t)
 
   (unless my-lightweight-mode-p
     ;; my personal setup, other major-mode specific setup need it.

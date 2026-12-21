@@ -4,6 +4,41 @@
 
 ;;; Code:
 
+(require-package 'color-theme)
+
+(defvar my-color-themes
+  '(afternoon-theme
+    alect-themes
+    color-theme-sanityinc-solarized
+    color-theme-sanityinc-tomorrow
+    darktooth-theme
+    doom-themes
+    dracula-theme
+    gotham-theme
+    gruber-darker-theme
+    gruvbox-theme
+    inkpot-theme
+    kaolin-themes
+    leuven-theme
+    material-theme
+    modus-themes
+    organic-green-theme
+    solarized-theme
+    spacemacs-theme
+    subatomic-theme
+    tangotango-theme
+    tao-theme)
+  "Color themes for this setup.")
+
+
+;; speed up CI
+(unless my-disable-idle-timer
+  ;; most popular 100 themes
+  (dolist (theme my-color-themes)
+    (require-package theme)))
+
+;; }}
+
 (defvar my-favorite-color-themes nil "My favorite color themes.")
 
 ;; someone mentioned that blink cursor could slow Emacs24.4
@@ -88,6 +123,20 @@
 (my-run-with-idle-timer 1 (lambda ()
                             (when my-enable-startup-color-theme-p
                               (my-random-favorite-color-theme))))
+
+(defun my-load-theme ()
+  "Load color theme."
+  (interactive)
+  (let* ((selected (completing-read "Load custom theme: "
+                                    (mapcar #'symbol-name (custom-available-themes)))))
+    (unless (string-empty-p selected)
+      (condition-case nil
+          (progn
+            (mapc #'disable-theme custom-enabled-themes)
+            (load-theme (intern selected) t)
+            (when (fboundp 'powerline-reset)
+              (powerline-reset)))
+        (error "Problem loading theme %s" selected)))))
 
 (provide 'init-theme)
 ;;; init-theme.el ends here

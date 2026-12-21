@@ -4,6 +4,10 @@
 
 ;;; Code:
 
+(require-package 'gptel)
+(require-package 'agent-shell)
+(require-package 'macher)
+
 (defun my-gptel-mode-setup ()
   "Setup of gptel."
   ;; Auto-scroll responses.

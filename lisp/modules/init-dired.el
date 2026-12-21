@@ -4,6 +4,15 @@
 
 ;;; Code:
 
+(require-package 'diredfl) ; font lock for `dired-mode'
+(require-package 'find-by-pinyin-dired)
+(require-package 'sudo-edit)
+(require-package 'neotree)
+
+(autoload 'shenshou-download-subtitle "shenshou" "" t)
+(autoload 'shenshou-extract-subtitle-from-zip "shenshou" "" t)
+(autoload 'shenshou-logout-now "shenshou" "" t)
+
 (defun my-file-usage ()
   "Show file usage in current directory."
   (interactive)
@@ -297,6 +306,181 @@ If SEARCH-IN-DIR is t, try to find the subtitle by searching in directory."
                (t
                 "sudo pm-suspend"))))
     (shell-command cmd)))
+
+(defun my-dired-copy-filename-as-kill-hack (&optional arg)
+  "Copy file name/path from Dired buffer into clipboard.
+If ARG is not nil, copy full path."
+  (ignore arg)
+  (let ((str (current-kill 0)))
+    (my-pclip str)
+    (message "%s => clipboard" str)))
+(advice-add 'dired-copy-filename-as-kill :after #'my-dired-copy-filename-as-kill-hack)
+
+(defun my-media-player-opts-setup ()
+  "Set up `my-media-player-extra-opts'."
+  (interactive)
+  (let* ((opts '(("Clockwise 90 degree rotation" . "-vf rotate=1")
+                 ("Anticlockwise 90 degree rotation" . "-vf rotate=2")))
+         (selected (completing-read "Media Player setup: " opts)))
+    (unless (string-empty-p selected)
+      (setq selected (cdr (assoc selected opts)))
+      (kill-new selected)
+      (message "\"%s\" => kill-ring" selected))))
+
+;; {{ dired
+
+(with-eval-after-load 'dired
+  (defun my-replace-dired-base (base)
+    "Change file name in `wdired-mode'"
+    (let* ((fp (dired-file-name-at-point))
+           (fb (file-name-nondirectory fp))
+           (ext (file-name-extension fp))
+           (dir (file-name-directory fp))
+           (nf (concat base "." ext)))
+      (when (yes-or-no-p (format "%s => %s at %s?"
+                                 fb nf dir))
+        (rename-file fp (concat dir nf)))))
+  (defun my-extract-mp3-from-video ()
+    "Extract mp3 from current video file using ffmpeg."
+    (interactive)
+    (let* ((video-file (file-name-nondirectory (dired-file-name-at-point)))
+           (params (split-string (string-trim (read-string "Please input start-second [total seconds] (e.g, \"6 10\" or \"05:30 5\") or just press enter: "))
+                                 " +"))
+           (start (car params))
+           (total (if (eq (length params) 1) "5" (nth 1 params)))
+           cmd)
+      (cond
+       ((string= start "")
+        ;; extract audio to MP3 with sample rate 44.1Khz (CD quality), stereo, and 2 channels
+        (setq cmd (format "ffmpeg -i \"%s\" -vn -ar 44100 -ac 2 -ab 192 -f mp3 \"%s\""
+                          video-file
+                          (concat (file-name-base video-file) ".mp3"))))
+       (t
+        (setq cmd (format "ffmpeg -i \"%s\" -vn -ss %s -t %s -acodec copy \"%s\""
+                          video-file
+                          start
+                          total
+                          (format "%s-%s-%s.mp3" (file-name-base video-file) start total)))))
+      (shell-command (concat cmd " &"))))
+
+  (defun my-extract-mkv-subtitle (&optional lang-p)
+    "Use mkvtoolnix to extract mkv subtitle with LANG-P."
+    (interactive "P")
+    (let* ((file (file-name-nondirectory (dired-file-name-at-point)))
+           (ext (file-name-extension file))
+           (default-directory (file-name-directory (dired-file-name-at-point)))
+           (lang "eng")
+           trunks
+           track-number)
+      (cond
+       ((not (string= "mkv" ext))
+        (message "Only mkv files can be processed."))
+       ((not (executable-find "mkvextract"))
+        (message "Please install mkvtoolnix."))
+       (t
+        ;; split output into trunks
+        (setq trunks (split-string (shell-command-to-string (format "mkvinfo \"%s\"" file))
+                                   "| ?\\+ [A-Z][^\n]+[\n]*"))
+        ;; only interested english subtitle trunk
+        (setq trunks (cl-remove-if-not
+                      (lambda (trunk)
+                        (string-match "Track type: subtitles" trunk))
+                      trunks))
+        ;; If there is more than one subtitle, process English track only
+        (when (> (length trunks) 1)
+          (when lang-p
+            (setq lang (read-string "Please input language code (eng, spa ...): ")))
+          (setq trunks (cl-remove-if-not
+                        (lambda (trunk)
+                          (string-match (concat "Language: " lang) trunk))
+                        trunks)))
+        (when (and (> (length trunks) 0)
+                   (string-match "Track number: \\([0-9]+\\)" (car trunks)))
+
+          ;; only extract the track number from the first truck
+          (setq track-number (1- (string-to-number (match-string 1 (car trunks)))))
+          (shell-command (format "mkvextract tracks \"%s\" %s:\"%s.srt\" > /dev/null 2>&1"
+                                 file
+                                 track-number
+                                 (file-name-base file))))))))
+
+  (defun my-record-wav-by-mp3 ()
+    "Record a wav using meta data from current mp3 file."
+    (interactive)
+    (let* ((mp3-file (file-name-nondirectory (dired-file-name-at-point)))
+           (base (file-name-base mp3-file))
+           (params (split-string base  "-"))
+           (output-file (concat base ".wav"))
+           (total (string-to-number (nth (1- (length params)) params)))
+           cmd)
+      (if (= total 0) (setq total 4))
+      (setq cmd (format "arecord -fdat -d %s \"%s\""
+                        total
+                        output-file))
+      (message "Start recording %s seconds wav ..." total)
+      (my-async-shell-command cmd)))
+  (defun my-play-both-mp3-and-wav ()
+    "Play wav and mp3."
+    (interactive)
+    (let* ((audio-file (file-name-nondirectory (dired-file-name-at-point)))
+           (base (file-name-base audio-file))
+           (ext (file-name-extension audio-file) )
+           (cmd (format "mpv -quiet \"%s\" \"%s\""
+                        audio-file
+                        (concat base "." (if (string= ext "mp3") "wav" "mp3")))))
+      (my-async-shell-command cmd)))
+  (defun my-copy-file-info (fn)
+    "Copy file or directory info."
+    (let* ((file-name (dired-file-name-at-point)))
+      (when (file-directory-p file-name)
+        (setq file-name (directory-file-name file-name)))
+      (message "%s => clipboard & yank ring"
+               (my-copy-yank-str (funcall fn file-name)))))
+  (defhydra my-hydra-dired (:color blue)
+    "
+^Misc^                      ^File^              ^Copy Info^
+-----------------------------------------------------------------
+[_vv_] Video => Mp3        [_R_] Move           [_pp_] Path
+[_aa_] Record by mp3       [_cf_] New           [_nn_] Name
+[_zz_] Play wav&mp3        [_rr_] Edit names    [_bb_] Base name
+[_sa_] Fetch subtitle(s)   [_C_]  Copy          [_dd_] directory
+[_se_] Extract subtitle    [_rb_] Change base
+[_ee_] Mkv => Srt          [_df_] Diff 2 files
+[_+_] Create directory     [_ff_] Find
+[_mp_] Media Player opts   [_du_] File usage
+"
+    ("mp" my-media-player-opts-setup)
+    ("sa" shenshou-download-subtitle)
+    ("se" shenshou-extract-subtitle-from-zip)
+    ("pp" (my-copy-file-info 'file-truename))
+    ("nn" (my-copy-file-info 'file-name-nondirectory))
+    ("bb" (my-copy-file-info 'file-name-base))
+    ("dd" (my-copy-file-info 'file-name-directory))
+    ("rb" (my-replace-dired-base (car kill-ring)))
+    ("vv" my-extract-mp3-from-video)
+    ("ee" my-extract-mkv-subtitle)
+    ("aa" my-record-wav-by-mp3)
+    ("zz" my-play-both-mp3-and-wav)
+    ("C" dired-do-copy)
+    ("R" dired-do-rename)
+    ("cf" find-file)
+    ("du" my-file-usage)
+    ("df" my-ediff-files)
+    ("rr" dired-toggle-read-only)
+    ("ff" (lambda (regexp)
+            (interactive "sMatching regexp: ")
+            (find-lisp-find-dired default-directory regexp)))
+    ("+" dired-create-directory)
+    ("q" nil)))
+
+(defun dired-mode-hook-hydra-setup ()
+  "Set up hydra for `dired-mode'."
+  (local-set-key (kbd "y") 'my-hydra-dired/body))
+(add-hook 'dired-mode-hook 'dired-mode-hook-hydra-setup)
+;; }}
+
+(my-comma-leader-def
+  "dj" 'dired-jump)
 
 (provide 'init-dired)
 ;;; init-dired.el ends here

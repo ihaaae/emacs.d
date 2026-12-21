@@ -4,6 +4,14 @@
 
 ;;; Code:
 
+(require-package 'company)
+(require-package 'company-prescient)
+
+(autoload 'eacl-complete-line "eacl" t)
+(autoload 'eacl-complete-multiline "eacl" t)
+(autoload 'eacl-complete-line-from-buffer "eacl" t)
+(autoload 'eacl-complete-line-from-buffer-or-project "eacl" t)
+
 (add-hook 'after-init-hook 'global-company-mode)
 
 ;; evil has already integrated company-mode, see evil-integration.el
@@ -170,6 +178,23 @@ ORIG-FUNC and ARGS are used."
             (concat my-emacs-d "misc/english-words.txt"))))))
 
 (add-hook 'org-mode-hook 'my-company-ispell-setup)
+;; }}
+
+(setq-default hippie-expand-try-functions-list
+              '(try-complete-file-name-partially
+                try-complete-file-name
+                try-expand-dabbrev
+                try-expand-dabbrev-all-buffers
+                try-expand-dabbrev-from-kill))
+(global-set-key (kbd "M-/") 'hippie-expand)
+
+;; {{ eacl - emacs auto complete line(s)
+(global-set-key (kbd "C-x C-l") 'eacl-complete-line-from-buffer-or-project)
+(global-set-key (kbd "C-c C-l") 'eacl-complete-line-from-buffer)
+(global-set-key (kbd "C-c C-;") 'eacl-complete-multiline)
+(with-eval-after-load 'eacl
+  ;; not interested in untracked files in git repository
+  (setq eacl-git-grep-untracked nil))
 ;; }}
 
 (provide 'init-company)

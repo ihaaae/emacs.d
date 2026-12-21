@@ -4,6 +4,13 @@
 
 ;;; Code:
 
+(require-package 'toc-org)
+(require-package 'htmlize) ; prefer stable version
+(require-package 'org-re-reveal)
+
+(autoload 'org2nikola-export-subtree "org2nikola" "" t)
+(autoload 'org2nikola-rerender-published-posts "org2nikola" "" t)
+
 ;; some cool org tricks
 ;; @see http://emacs.stackexchange.com/questions/13820/inline-verbatim-and-code-with-quotes-in-org-mode
 
@@ -141,7 +148,8 @@ ARG is ignored."
      (shell . t)
      (lua . t)
      (js . t)
-     ,@(when  (and (or my-linux-p my-wsl-p) (executable-find "jupyter"))
+     ,@(when (and (featurep 'init-science) (or my-linux-p my-wsl-p)
+                  (executable-find "jupyter"))
          '((jupyter . t)))))
 
   ;; disable prompt when executing code block in org mode
@@ -175,13 +183,60 @@ ARG is ignored."
                                   (sequence "WAITING(w@/!)" "SOMEDAY(S)" "PROJECT(P@)" "|" "CANCELLED(c@/!)")))
         org-imenu-depth 5))
 
-;; executing sage in org babel
-(with-eval-after-load 'ob-sagemath
-  ;; Ob-sagemath supports only evaluating with a session.
-  (setq org-babel-default-header-args:sage '((:session . t)
-                                             (:results . "drawer")))
-  (setq sage-shell:input-history-cache-file "~/data/sage_history")
-  (add-hook 'sage-shell-after-prompt-hook #'sage-shell-view-mode))
+;; {{ support MY packages which are not included in melpa
+(setq org2nikola-use-verbose-metadata t) ; for nikola 7.7+
+;; }}
+
+(defun my-insert-file-link-from-clipboard ()
+  "Make sure the full path of file exist in clipboard.
+This command will convert full path into relative path.
+Then insert it as a local file link in `org-mode'."
+  (interactive)
+  (insert (format "[[file:%s]]" (file-relative-name (my-gclip)))))
+
+(defvar org-agenda-files)
+(defvar org-tags-match-list-sublevels)
+(defvar my-org-agenda-files '("~/blog/")
+  "My org agenda files.")
+(defun my-org-tags-view (&optional match)
+  "Show all headlines for org files matching a TAGS criterion.
+MATCH is optional tag match."
+  (interactive)
+  (let* ((org-agenda-files my-org-agenda-files)
+         (org-tags-match-list-sublevels nil))
+    (org-tags-view nil match)))
+
+(defun my-org-tags-view-food ()
+  "Show all headlines for org files matching a TAGS criterion."
+  (interactive)
+  (my-org-tags-view "food"))
+
+(defun org-mode-hook-hydra-setup ()
+  "Set up hydra for org file."
+  (local-set-key (kbd "C-c C-y") 'my-hydra-launcher/body))
+(add-hook 'org-mode-hook 'org-mode-hook-hydra-setup)
+
+(evil-declare-key 'normal org-mode-map
+  "gh" 'outline-up-heading
+  "gl" 'org-latex-preview
+  "$" 'org-end-of-line ; smarter behavior on headlines etc.
+  "^" 'org-beginning-of-line ; ditto
+  "<" 'org-do-promote
+  ">" 'org-do-demote
+  (kbd "TAB") #'org-cycle)
+
+(my-comma-leader-def
+  ;; Org's C-c sequences.  The angle brackets also work on a region.
+  "c$" 'org-archive-subtree
+  "c<" 'org-do-promote
+  "c>" 'org-do-demote
+  "cxi" 'org-clock-in
+  "cxo" 'org-clock-out
+  "cxr" 'org-clock-report ; r for report, unlike current Org's C-c C-x C-r
+
+  ;; Org commands outside the C-c family.
+  "og" 'org-agenda
+  "otl" 'org-toggle-link-display)
 
 (provide 'init-org)
 ;;; init-org.el ends here

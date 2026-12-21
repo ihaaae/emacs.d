@@ -4,6 +4,8 @@
 
 ;;; Code:
 
+(require-package 'shackle)
+
 ;; @see https://github.com/wasamasa/shackle
 ;; You need enable `shackle-mode' in "~/.custom.el" to use this setup
 (setq shackle-lighter "")

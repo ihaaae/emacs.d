@@ -4,6 +4,15 @@
 
 ;;; Code:
 
+(autoload 'mybigword-show-big-words-from-file "mybigword" "" t)
+(autoload 'mybigword-show-big-words-from-current-buffer "mybigword" "" t)
+(autoload 'mybigword-play-video-of-word-at-point "mybigword" "" t)
+(autoload 'mybigword-pronounce-word "mybigword" "" t)
+(autoload 'mybigword-show-image-of-word "mybigword" "" t)
+(autoload 'mybigword-big-words-in-current-window "mybigword" "" t)
+(autoload 'mybigword-video2mp3 "mybigword" "" t)
+(autoload 'dictionary-new-search "dictionary" "" t)
+
 (defvar my-dict-buffer-name "*MYDICT*"
   "The buffer buffer of my dictionary lookup.")
 

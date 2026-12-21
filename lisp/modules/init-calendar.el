@@ -41,5 +41,10 @@
 (with-eval-after-load 'init-shackle
   (add-to-list 'shackle-rules '("*Calendar*" :select t :size 0.3 :align below)))
 
+(defun my-today-is-weekend-p ()
+  "Test if today is weekend."
+  (let ((day (format-time-string "%u")))
+    (or (string= day "6") (string= day "7"))))
+
 (provide 'init-calendar)
 ;;; init-calendar.el ends here

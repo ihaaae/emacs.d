@@ -4,6 +4,18 @@
 
 ;;; Code:
 
+(require-package 'winum)
+(require-package 'buffer-move)
+(require-package 'ace-window)
+
+(autoload 'workgroups-mode "workgroups2" nil t)
+(autoload 'wg-create-workgroup "workgroups2" nil t)
+(autoload 'wg-open-workgroup "workgroups2" nil t)
+(autoload 'buf-move-left "buffer-move" "move buffer" t)
+(autoload 'buf-move-right "buffer-move" "move buffer" t)
+(autoload 'buf-move-up "buffer-move" "move buffer" t)
+(autoload 'buf-move-down "buffer-move" "move buffer" t)
+
 ;; Navigate window layouts with "C-c <left>" and "C-c <right>"
 (my-run-with-idle-timer 2 #'winner-mode)
 
@@ -103,6 +115,136 @@
                          "Window: [r]oate [t]oggle-split [hjkl]resize [b]alance [c]lose [q]uit"
                          nil))
 (global-set-key (kbd "C-c C-r") 'my-windows-setup)
+
+(defun my-single-window-and-toggle-follow-mode ()
+  "Toggle `follow-mode' with side-by-side windows.
+If it's off, split window right and enable it.
+If it's on, disable it and restore single window."
+  (interactive)
+  (cond
+   ((bound-and-true-p follow-mode)
+    (follow-mode -1)
+    (delete-other-windows)
+    (message "Follow mode disabled"))
+   (t
+    (delete-other-windows)
+    (split-window-right)
+    (follow-mode 1)
+    (message "Follow mode enabled"))))
+
+;; {{ @see https://github.com/abo-abo/hydra/wiki/Window-Management
+
+;; helpers from https://github.com/abo-abo/hydra/blob/master/hydra-examples.el
+(defun hydra-move-split-left (arg)
+  "Move window split left with ARG."
+  (interactive "p")
+  (if (let* ((windmove-wrap-around))
+        (windmove-find-other-window 'right))
+      (shrink-window-horizontally arg)
+    (enlarge-window-horizontally arg)))
+
+(defun hydra-move-split-right (arg)
+  "Move window split right with ARG."
+  (interactive "p")
+  (if (let* ((windmove-wrap-around))
+        (windmove-find-other-window 'right))
+      (enlarge-window-horizontally arg)
+    (shrink-window-horizontally arg)))
+
+(defun hydra-move-split-up (arg)
+  "Move window split up with ARG."
+  (interactive "p")
+  (if (let* ((windmove-wrap-around))
+        (windmove-find-other-window 'up))
+      (enlarge-window arg)
+    (shrink-window arg)))
+
+(defun hydra-move-split-down (arg)
+  "Move window split down with ARG."
+  (interactive "p")
+  (if (let* ((windmove-wrap-around))
+        (windmove-find-other-window 'up))
+      (shrink-window arg)
+    (enlarge-window arg)))
+
+(defhydra my-hydra-window ()
+  "
+Movement^^   ^Split^         ^Switch^     ^Resize^
+-----------------------------------------------------
+_h_ Left     _v_ertical      _b_uffer     _q_ X left
+_j_ Down     _x_ horizontal  _f_ind files _w_ X Down
+_k_ Top      _z_ undo        _a_ce 1      _e_ X Top
+_l_ Right    _Z_ reset       _s_wap       _r_ X Right
+_F_ollow     _D_elete Other  _S_ave       max_i_mize
+_SPC_ cancel _o_nly this     _d_elete
+"
+  ("h" windmove-left)
+  ("j" windmove-down)
+  ("k" windmove-up)
+  ("l" windmove-right)
+  ("q" hydra-move-split-left)
+  ("w" hydra-move-split-down)
+  ("e" hydra-move-split-up)
+  ("r" hydra-move-split-right)
+  ("b" switch-buffer)
+  ("f" find-file)
+  ("F" my-single-window-and-toggle-follow-mode)
+  ("a" (ace-window 1))
+  ("v" (lambda ()
+         (interactive)
+         (split-window-right)
+         (windmove-right)))
+  ("x" (lambda ()
+         (interactive)
+         (split-window-below)
+         (windmove-down)))
+  ("s" (ace-window 4))
+  ("S" save-buffer)
+  ("d" delete-window)
+  ("D" (ace-window 16))
+  ("o" delete-other-windows)
+  ("i" ace-delete-other-windows)
+  ("z" (progn
+         (winner-undo)
+         (setq this-command 'winner-undo)))
+  ("Z" winner-redo)
+  ("SPC" nil))
+(global-set-key (kbd "C-c C-w") 'my-hydra-window/body)
+;; }}
+
+(my-comma-leader-def
+  ;; Winum: select a window by number.
+  "0" 'winum-select-window-0-or-10
+  "1" 'winum-select-window-1
+  "2" 'winum-select-window-2
+  "3" 'winum-select-window-3
+  "4" 'winum-select-window-4
+  "5" 'winum-select-window-5
+  "6" 'winum-select-window-6
+  "7" 'winum-select-window-7
+  "8" 'winum-select-window-8
+  "9" 'winum-select-window-9
+
+  "ff" 'my-toggle-full-window ; like Win+F in i3
+  "uu" 'my-transient-winner-undo
+  ;; Ace Window, window layouts and frame toggles.
+  "aw" 'ace-swap-window
+  "af" 'ace-maximize-window
+  "fw" 'my-single-window-and-toggle-follow-mode
+  "cr" 'my-windows-setup
+  "tff" 'toggle-frame-fullscreen
+  "tfm" 'toggle-frame-maximized)
+
+(my-space-leader-def
+  ;; Repeat Evil's j/k directions to scroll the other window.
+  "jj" 'scroll-other-window
+  "kk" 'scroll-other-window-up
+
+  "ss" 'wg-create-workgroup
+  "ll" 'wg-open-workgroup)
+
+(my-comma-leader-def
+  "xo" 'ace-window)
 
 (provide 'init-windows)
 ;;; init-windows.el ends here

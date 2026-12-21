@@ -4,6 +4,9 @@
 
 ;;; Code:
 
+(require-package 'cmake-mode)
+(require-package 'cpputils-cmake)
+
 ;; Tip 1: use more popular style "linux" instead of "gnu",
 ;;
 ;;   (setq c-default-style '((java-mode . "java")

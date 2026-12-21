@@ -4,6 +4,16 @@
 
 ;;; Code:
 
+(require-package 'vterm)
+(require-package 'native-complete)
+
+(autoload 'shellcop-erase-buffer "shellcop" "" t)
+(autoload 'shellcop-reset-with-new-command "shellcop" "" t)
+(autoload 'shellcop-start "shellcop" "" t)
+(autoload 'shellcop-directories-from-z "shellcop")
+(autoload 'shellcop-jump-around "shellcop" "" t)
+(autoload 'shellcop-search-in-shell-buffer-of-other-window "shellcop" "" t)
+
 (defun my-kill-process-buffer-when-exit (process event)
   "Kill buffer of PROCESS when it's terminated.  EVENT is ignored."
   (ignore event)
@@ -104,6 +114,83 @@
   (local-set-key (kbd "M-;") #'comment-dwim))
 (add-hook 'comint-mode-hook #'my-comint-mode-hook-setup)
 ;; }}
+
+(defun my-switch-to-builtin-shell ()
+  "Switch to builtin shell.
+If the shell is already opened in some buffer, switch to that buffer."
+  (interactive)
+  (let* ((buf-name (if my-win64-p "*shell*" "*ansi-term*"))
+         (buf (get-buffer buf-name))
+         (wins (window-list))
+         current-frame-p)
+
+    (cond
+     ;; A shell buffer is already opened
+     ((buffer-live-p buf)
+      (dolist (win wins)
+        (when (string= (buffer-name (window-buffer win)) buf-name)
+          (when (window-live-p win)
+            (setq current-frame-p t)
+            (select-window win))))
+      (unless current-frame-p
+        (switch-to-buffer buf)))
+     ;; Windows
+     (my-win64-p
+      (shell))
+     ;; Linux
+     (t
+      (ansi-term my-term-program)))))
+
+;; my screen is tiny, so I use minimum eshell prompt
+(with-eval-after-load 'eshell
+  (setq eshell-prompt-function
+        (lambda ()
+          (concat (getenv "USER") " $ "))))
+
+(defun my-insert-bash-history ()
+  "Yank the bash history."
+  (interactive)
+  (let* ((collection (nreverse (my-read-lines (file-truename "~/.bash_history"))))
+         (val (completing-read "Bash history: " collection)))
+    (unless (string-empty-p val)
+      (kill-new val)
+      (message "%s => kill-ring" val)
+      (insert val))))
+
+(with-eval-after-load 'shellcop
+  (setq shellcop-string-search-function 'consult-line))
+
+(defun my-switch-to-shell ()
+  "Switch to built in or 3rd party shell."
+  (interactive)
+  (cond
+   ((display-graphic-p)
+    (my-switch-to-builtin-shell))
+   (t
+    (suspend-frame))))
+
+(global-set-key (kbd "C-x C-z") #'my-switch-to-shell)
+
+(defun my-comint-current-input-region ()
+  "Region of current shell input."
+  (cons (process-mark (get-buffer-process (current-buffer)))
+        (line-end-position)))
+
+(defun my-comint-kill-current-input ()
+  "Kill current input in shell."
+  (interactive)
+  (let* ((region (my-comint-current-input-region)))
+    (kill-region (car region) (cdr region))))
+
+(defun my-comint-current-input ()
+  "Get current input in shell."
+  (let* ((region (my-comint-current-input-region)))
+    (string-trim (buffer-substring-no-properties (car region) (cdr region)))))
+
+(my-comma-leader-def
+  "xz" 'my-switch-to-shell
+  "em" 'shellcop-erase-buffer
+  "sf" 'shellcop-search-in-shell-buffer-of-other-window)
 
 (provide 'init-term-mode)
 ;;; init-term-mode.el ends here

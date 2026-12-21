@@ -4,6 +4,12 @@
 
 ;;; Code:
 
+(require-package 'vertico)
+(require-package 'consult)
+(require-package 'orderless)
+(require-package 'embark)
+(require-package 'embark-consult)
+
 (use-package vertico
   :ensure t
   :init
@@ -72,6 +78,31 @@
 (setq completion-auto-help 'visible)
 (setq completions-max-height 20)
 (setq completions-detailed t)
+
+(defun my-minibuffer-setup-hook ()
+  "Set up mini buffer."
+  (local-set-key (kbd "M-y") 'paste-from-x-clipboard)
+  (local-set-key (kbd "C-k") 'kill-line)
+  ;; enable sub-word movement in minibuffer
+  (subword-mode 1))
+
+;; @see http://bling.github.io/blog/2016/01/18/why-are-you-changing-gc-cons-threshold/
+(add-hook 'minibuffer-setup-hook #'my-minibuffer-setup-hook)
+
+(defun my-minibuffer-inactive-mode-hook-setup ()
+  "Set up mini buffer so auto complete works."
+  ;; Make `try-expand-dabbrev' from `hippie-expand' work in mini-buffer.
+  ;; @see `he-dabbrev-beg', so we need re-define syntax for '/'.
+  (set-syntax-table (let* ((table (make-syntax-table)))
+                      (modify-syntax-entry ?/ "." table)
+                      table)))
+(add-hook 'minibuffer-inactive-mode-hook #'my-minibuffer-inactive-mode-hook-setup)
+
+(my-comma-leader-def
+  "xb" 'consult-buffer
+  "ii" 'consult-imenu
+  "ss" '(lambda () (interactive) (consult-line (my-selected-str t)))
+  "vr" 'vertico-repeat)
 
 (provide 'init-completing-read)
 ;;; init-completing-read.el ends here

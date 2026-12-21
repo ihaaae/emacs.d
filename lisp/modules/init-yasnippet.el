@@ -4,6 +4,16 @@
 
 ;;; Code:
 
+(require-package 'auto-yasnippet)
+(require-package 'yasnippet)
+(require-package 'yasnippet-snippets)
+
+(autoload 'snippet-mode "yasnippet" nil)
+(autoload 'dropdown-list "dropdown-list")
+(autoload 'yas-minor-mode-on "yasnippet" "" t)
+
+(my-add-auto-mode 'snippet-mode "\\.yasnippet\\'")
+
 ;; my private snippets, should be placed before enabling yasnippet
 (defvar my-yasnippets-dir nil
   "The directory of my yasnippets is  \"~/my-yasnippets\".")
@@ -108,6 +118,35 @@ ORIG-FUNC and ARGS is used."
               (not (member my-yasnippets-dir yas-snippet-dirs)))
     (push my-yasnippets-dir yas-snippet-dirs)
     (yas-reload-all)))
+
+;; {{ auto-yasnippet
+;; Use C-q instead tab to complete snippet
+;; - `aya-create' at first, input ~ to mark the thing next
+;; - `aya-expand' to expand snippet
+;; - `aya-open-line' to finish
+(global-set-key (kbd "C-q") #'aya-open-line)
+;; }}
+
+(defun my-aya-expand ()
+  "Make auto yasnippet work in `evil-mode'."
+  (interactive)
+  (when (my-evil-mode-p)
+    (unless (eq evil-state 'insert) (evil-insert-state)))
+  (call-interactively 'aya-expand))
+
+(defun my-aya-expand-from-history ()
+  "Make auto yasnippet work in `evil-mode'."
+  (interactive)
+  (when (my-evil-mode-p)
+    (unless (eq evil-state 'insert) (evil-insert-state)))
+  (call-interactively 'aya-expand-from-history))
+
+(my-comma-leader-def
+  ;; Auto Yasnippet: same keys as `my-hydra-launcher'.
+  "ac" 'aya-create
+  "ae" 'my-aya-expand
+  "ah" 'my-aya-expand-from-history
+  "ad" 'aya-delete-from-history)
 
 (provide 'init-yasnippet)
 ;;; init-yasnippet.el ends here

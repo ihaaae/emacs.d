@@ -4,6 +4,11 @@
 
 ;;; Code:
 
+(require-package 'cliphist)
+
+(autoload 'xclip-set-selection "xclip")
+(autoload 'xclip-get-selection "xclip")
+
 (defun my-copy-yank-str (msg &optional clipboard-only)
   "Copy and yank MSG with CLIPBOARD-ONLY."
   (unless clipboard-only (kill-new msg))
@@ -103,6 +108,50 @@ If N is not nil, copy file name and line number."
 
     (my-delete-selected-region)
     (funcall fn str)))
+
+;; {{ cliphist.el
+(defun my-select-cliphist-item (num item)
+  "NUM is ignored.  Paste selected clipboard ITEM into clipboard.
+So it's at the top of clipboard manager."
+  (ignore num)
+  (my-pclip item))
+(setq cliphist-select-item-callback 'my-select-cliphist-item)
+;; }}
+
+(defun my-copy-absolute-path()
+  "Relative path to full path."
+  (interactive)
+  (let* ((str (my-use-selected-string-or-ask "Input relative path:"))
+         (path (file-truename str)))
+    (my-copy-yank-str path)
+    (message "%s => clipboard & yank ring" path)))
+
+(defun my-copy-relative-path()
+  "Full path to relative path."
+  (interactive)
+  (let* ((str (my-use-selected-string-or-ask "Input absolute path:"))
+         (path (file-relative-name str)))
+    (my-copy-yank-str path)
+    (message "%s => clipboard & yank ring" path)))
+
+;; indention management
+
+(defun my-browse-kill-ring ()
+  "If N > 1, assume just yank the Nth item in `kill-ring'."
+  (interactive)
+  (my-select-from-kill-ring (lambda (s)
+                              (let* ((plain-str (my-insert-str s))
+                                     (trimmed (string-trim plain-str)))
+                                (setq kill-ring (cl-delete-if
+                                                 `(lambda (e) (string= ,trimmed (string-trim e)))
+                                                 kill-ring))
+                                (kill-new plain-str)))))
+
+(with-eval-after-load 'cliphist
+  (defun cliphist-routine-before-insert-hack (&optional arg)
+    (ignore arg)
+    (my-delete-selected-region))
+  (advice-add 'cliphist-routine-before-insert :before #'cliphist-routine-before-insert-hack))
 
 (provide 'init-clipboard)
 ;;; init-clipboard.el ends here

@@ -4,6 +4,39 @@
 
 ;;; Code:
 
+(require-package 'nvm)
+(require-package 'js-doc)
+(require-package 'js2-mode)
+(require-package 'rjsx-mode)
+(require-package 'typescript-mode)
+
+(autoload 'js2hl-show-thing-at-point "js2hl" "" t)
+(autoload 'js2hl-show-exits "js2hl" "" t)
+(autoload 'js2hl-rename-thing-at-point "js2hl" "" t)
+(autoload 'js2hl-add-namespace-to-thing-at-point "js2hl" "" t)
+(autoload 'run-js "js-comint" t)
+(autoload 'js-comint-clear "js-comint" t)
+(autoload 'js-comint-send-buffer "js-comint" t)
+(autoload 'js-comint-send-region "js-comint" t)
+
+;; {{js
+(my-add-auto-mode 'js-mode
+                  "\\.ja?sonc?\\'"
+                  "\\.pac\\'"
+                  "\\.jshintrc\\'")
+
+;; javascript
+(my-add-auto-mode 'js2-mode "\\.m?js\\(\\.erb\\)?\\'")
+;; JSX
+(my-add-auto-mode 'rjsx-mode
+                  "\\.[j]sx\\'"
+                  "components\\/.*\\.js\\'")
+;; mock file
+(my-add-auto-mode 'js-mode "\\.mock.js\\'")
+(my-add-interpreter-mode 'js2-mode "node")
+
+(my-add-auto-mode 'typescript-mode "\\.ts\\'")
+
 (setq-default js2-use-font-lock-faces t
               js2-mode-must-byte-compile nil
               ;; {{ comment indention in modern frontend development
@@ -173,6 +206,45 @@ INDENT-SIZE decide the indentation level.
                 "tileTabs" ; Firefox addon
                 "util" ; Keysnail
                 "utag"))
+
+(defun my-extract-list-from-package-json ()
+  "Extract package list from package.json."
+  (interactive)
+  (let* ((str (replace-regexp-in-string ":.*$\\|\"" "" (my-use-selected-string-or-ask))))
+    ;; join lines
+    (my-copy-yank-str (replace-regexp-in-string "[\r\n \t]+" " " str))
+    (message "%s => clipboard & yank ring" str)))
+
+(defun my-rjsx-jump-tag ()
+  "Wrapper of `rjsx-jump-tag'."
+  (when (string-match "</?>" (string-trim (evilmi-sdk-curline)))
+    (when (functionp #'rjsx-jump-tag)
+      (rjsx-jump-tag))))
+
+(with-eval-after-load 'rjsx-mode
+  (my-ensure 'evil-matchit)
+  (when (functionp #'evilmi-add-one-plugin-rule)
+    (evilmi-add-one-plugin-rule #'rjsx-mode #'my-rjsx-jump-tag)))
+
+(with-eval-after-load 'js2-mode
+  (general-create-definer my-javascript-leader-def
+    :prefix "SPC"
+    :non-normal-prefix "M-SPC"
+    :states '(normal motion insert emacs)
+    :keymaps 'js2-mode-map)
+
+  (my-javascript-leader-def
+   "de" 'js2-display-error-list
+   "nn" 'js2-next-error
+   "te" 'js2-mode-toggle-element
+   "tf" 'js2-mode-toggle-hide-functions))
+
+(my-comma-leader-def
+  "runjs" 'run-js
+  "jsr" 'js-comint-send-region
+  "jsb" 'my-js-clear-send-buffer
+  "nm" 'js2hl-add-namespace-to-thing-at-point
+  "jp" 'my-print-json-path)
 
 (provide 'init-javascript)
 ;;; init-javascript.el ends here

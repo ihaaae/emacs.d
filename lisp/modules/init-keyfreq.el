@@ -4,6 +4,11 @@
 
 ;;; Code:
 
+(require-package 'keyfreq)
+
+(autoload 'keyfreq-mode "keyfreq" "" t)
+(autoload 'keyfreq-autosave-mode "keyfreq" "" t)
+
 (local-require 'keyfreq)
 
 (defun turnon-keyfreq-mode ()
@@ -109,6 +114,5 @@
 ;; @see https://github.com/redguardtoo/emacs.d/issues/767
 ;; (turnon-keyfreq-mode)
 
-(provide 'init-keyfreq)
 (provide 'init-keyfreq)
 ;;; init-keyfreq.el ends here

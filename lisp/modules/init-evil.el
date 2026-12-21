@@ -4,8 +4,31 @@
 
 ;;; Code:
 
-(require-package 'hydra)
-(require 'hydra)
+(autoload 'ace-pinyin-jump-char "ace-pinyin" "" t)
+(autoload 'ace-pinyin-jump-char-2 "ace-pinyin" "" t)
+
+(require-package 'evil)
+(require-package 'evil-escape)
+(require-package 'evil-exchange)
+(require-package 'evil-find-char-pinyin)
+(require-package 'evil-matchit)
+(require-package 'evil-nerd-commenter)
+(require-package 'evil-surround)
+(require-package 'evil-visualstar)
+(require-package 'undo-fu)
+(require-package 'undo-tree)
+(require-package 'expand-region) ; I prefer stable version
+(require-package 'iedit)
+(require-package 'avy)
+(require-package 'ace-pinyin)
+
+(autoload 'evilmr-replace-in-buffer "evil-mark-replace" "" t)
+(autoload 'evilmr-replace-in-defun "evil-mark-replace" "" t)
+(autoload 'evilmr-toggle-group-keyword-p "evil-mark-replace" "" t)
+(autoload 'vundo "vundo" "" t)
+(autoload 'combobulate-navigate-previous "combobulate" "" t)
+(autoload 'combobulate-navigate-next "combobulate" "" t)
+(autoload 'combobulate-navigate-up "combobulate" "" t)
 
 ;; My frequently used commands are listed here
 
@@ -44,23 +67,10 @@
     ;; generic
     (push '(?/ . ("/" . "/")) evil-surround-pairs-alist))
   (add-hook 'prog-mode-hook #'my-evil-surround-prog-mode-hook-setup))
-;; }}
-
 ;; {{ For example, press `viW*`
 (setq evil-visualstar/persistent t)
 (my-run-with-idle-timer 2 #'global-evil-visualstar-mode)
 ;; }}
-
-;; ffip-diff-mode (read only) evil setup
-(defun my-ffip-diff-mode-hook-setup ()
-  "Set up key bindings in diff."
-  (evil-local-set-key 'normal "q" (lambda () (interactive) (quit-window t)))
-  (evil-local-set-key 'normal (kbd "RET") #'ffip-diff-find-file)
-  ;; "C-c C-a" is binding to `diff-apply-hunk' in `diff-mode'
-  (evil-local-set-key 'normal "u" #'diff-undo)
-  (evil-local-set-key 'normal "a" #'ffip-diff-apply-hunk)
-  (evil-local-set-key 'normal "o" #'ffip-diff-find-file))
-(add-hook 'ffip-diff-mode-hook #'my-ffip-diff-mode-hook-setup)
 
 ;; {{ define my own text objects, works on evil v1.0.9 using older method
 ;; @see http://stackoverflow.com/questions/18102004/emacs-evil-mode-how-to-create-a-new-text-object-to-select-words-with-any-non-sp
@@ -178,21 +188,6 @@ COUNT BEG END TYPE INCLUSIVE is used."
 
 (define-key evil-normal-state-map "gh" 'beginning-of-defun)
 
-;; As a general rule, mode specific evil leader keys started
-;; with upper cased character or 'g' or special character except "=" and "-"
-(evil-declare-key 'normal org-mode-map
-  "gh" 'outline-up-heading
-  "gl" 'org-latex-preview
-  "$" 'org-end-of-line ; smarter behavior on headlines etc.
-  "^" 'org-beginning-of-line ; ditto
-  "<" 'org-do-promote
-  ">" 'org-do-demote
-  (kbd "TAB") #'org-cycle)
-
-(evil-declare-key 'normal markdown-mode-map
-  "gh" 'outline-up-heading
-  (kbd "TAB") #'markdown-cycle)
-
 ;; {{ specify major mode uses Evil (vim) NORMAL state or EMACS original state.
 ;; You may delete this setup to use Evil NORMAL state always.
 (defvar my-initial-evil-state-per-major-mode
@@ -244,21 +239,8 @@ COUNT BEG END TYPE INCLUSIVE is used."
 (define-key evil-normal-state-map "Y" (kbd "y$"))
 (define-key evil-normal-state-map "go" #'goto-char)
 (define-key evil-normal-state-map (kbd "C-]") #'fastctags-nav-find-tag-at-point)
-(define-key evil-visual-state-map (kbd "C-]") #'fastctags-nav-find-tag-at-point)
-(define-key evil-insert-state-map (kbd "C-x C-n") #'evil-complete-next-line)
 (define-key evil-insert-state-map (kbd "C-x C-p") #'evil-complete-previous-line)
 (define-key evil-insert-state-map (kbd "C-]") #'aya-expand)
-
-(defun my-rjsx-jump-tag ()
-  "Wrapper of `rjsx-jump-tag'."
-  (when (string-match "</?>" (string-trim (evilmi-sdk-curline)))
-    (when (functionp #'rjsx-jump-tag)
-      (rjsx-jump-tag))))
-
-(with-eval-after-load 'rjsx-mode
-  (my-ensure 'evil-matchit)
-  (when (functionp #'evilmi-add-one-plugin-rule)
-    (evilmi-add-one-plugin-rule #'rjsx-mode #'my-rjsx-jump-tag)))
 
 ;; I learn this trick from ReneFroger, need latest expand-region
 ;; @see https://github.com/redguardtoo/evil-matchit/issues/38
@@ -306,29 +288,6 @@ COUNT, BEG, END, TYPE is used.  If INCLUSIVE is t, the text object is inclusive.
 (define-key evil-inner-text-objects-map "i" #'my-evil-inner-single-or-double-quote)
 ;; }}
 
-;; {{ Leader keys in Normal and Visual states
-(general-create-definer my-comma-leader-def
-  :prefix ","
-  :states '(normal visual))
-
-(general-create-definer my-space-leader-def
-  :prefix "SPC"
-  :states '(normal visual))
-
-(general-create-definer my-semicolon-leader-def
-  :prefix ";"
-  :states '(normal visual))
-
-(require-init 'init-leader)
-;; }}
-
-;; {{ remember what we searched
-;; http://emacs.stackexchange.com/questions/24099/how-to-yank-text-to-search-command-after-in-evil-mode/
-(advice-add 'evil-search-incrementally :after #'my-cc-isearch-string)
-(advice-add 'evil-search-word :after #'my-cc-isearch-string)
-(advice-add 'evil-visualstar/begin-search :after #'my-cc-isearch-string)
-;; }}
-
 ;; {{ change modeline color by evil&ime state
 (defconst my-default-color (cons (face-background 'mode-line)
                                  (face-foreground 'mode-line)))
@@ -356,7 +315,10 @@ COUNT, BEG, END, TYPE is used.  If INCLUSIVE is t, the text object is inclusive.
 ;; }}
 
 ;; {{ evil-nerd-commenter
-(my-run-with-idle-timer 2 #'evilnc-default-hotkeys)
+;; Install the defaults after the overlapping , c p and , c r bindings
+;; even when idle timers run synchronously during batch startup.
+(with-eval-after-load 'init-windows
+  (my-run-with-idle-timer 2 #'evilnc-default-hotkeys))
 (define-key evil-motion-state-map "gc" 'evilnc-comment-operator) ; same as doom-emacs
 (define-key evil-motion-state-map "gb" 'evilnc-copy-and-comment-operator)
 (define-key evil-motion-state-map "gy" 'evilnc-yank-and-comment-operator)
@@ -465,23 +427,6 @@ COUNT, BEG, END, TYPE is used.  If INCLUSIVE is t, the text object is inclusive.
   ;; Cursor is always black because of evil.
   ;; Here is the workaround
   (setq evil-default-cursor t))
-
-
-;; {{ per major-mode setup
-(with-eval-after-load 'js2-mode
-  (general-create-definer my-javascript-leader-def
-    :prefix "SPC"
-    :non-normal-prefix "M-SPC"
-    :states '(normal motion insert emacs)
-    :keymaps 'js2-mode-map)
-
-  (my-javascript-leader-def
-   "de" 'js2-display-error-list
-   "nn" 'js2-next-error
-   "te" 'js2-mode-toggle-element
-   "tf" 'js2-mode-toggle-hide-functions))
-
-;; }}
 
 
 ;; {{ my personal evil optimization which need be manually enabled.

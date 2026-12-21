@@ -81,5 +81,20 @@
 
 (global-set-key (kbd "C-x C-b") #'ibuffer)
 
+(defalias 'list-buffers 'ibuffer)
+
+(defun my-kill-all-but-current-buffer ()
+  "Kill all other buffers, but not current buffer."
+  (interactive)
+  (dolist (buf (buffer-list))
+    (unless (eq buf (current-buffer))
+      (kill-buffer buf))))
+
+;; midnight mode purges buffers which haven't been displayed in 3 days
+(my-run-with-idle-timer 4 #'midnight-mode)
+
+(global-set-key (kbd "C-x C-b") 'ibuffer)
+(global-set-key (kbd "C-x b") 'ibuffer)
+
 (provide 'init-ibuffer)
 ;;; init-ibuffer.el ends here
