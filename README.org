@@ -14,24 +14,8 @@
 - [[#architecture][Architecture]]
   - [[#overview][Overview]]
   - [[#interaction-model][Interaction model]]
-    - [[#modal-editing][Modal editing]]
-    - [[#leader-keys-and-hydra-menus][Leader keys and Hydra menus]]
-    - [[#command-discovery][Command discovery]]
   - [[#fundamental-operations][Fundamental operations]]
-    - [[#finding-files-and-directories][Finding files and directories]]
-    - [[#searching-and-replacing-text][Searching and replacing text]]
-    - [[#navigating-code-and-documents][Navigating code and documents]]
-    - [[#selecting-and-editing-text][Selecting and editing text]]
-    - [[#completing-and-reusing-text][Completing and reusing text]]
-    - [[#managing-buffers-and-windows][Managing buffers and windows]]
-    - [[#running-external-commands][Running external commands]]
   - [[#how-the-configuration-is-organized][How the configuration is organized]]
-    - [[#directory-layout][Directory layout]]
-    - [[#startup-and-initialization][Startup and initialization]]
-    - [[#packages-and-external-dependencies][Packages and external dependencies]]
-    - [[#configuration-modules][Configuration modules]]
-    - [[#how-modules-work-together][How modules work together]]
-    - [[#personal-customization][Personal customization]]
 - [[#tips][Tips]]
 
 * Getting started
@@ -116,8 +100,8 @@ If you regularly run a particular command after saving code, you can pair the co
 *** Directory layout
 The repository normally lives in =~/.emacs.d/=. It contains the configuration and some of its dependencies. Emacs creates other files locally, and your personal configuration lives outside the repository.
 
-| Path                      | Role                                                          |
-|---------------------------+---------------------------------------------------------------|
+| Path                      | Role                                                           |
+|---------------------------+----------------------------------------------------------------|
 | =early-init.el=           | Sets up the initial frame and startup environment.             |
 | =init.el=                 | Selects and loads the configuration modules.                   |
 | =lisp/core/=              | Sets up packages, the environment, defaults and utilities.     |
@@ -125,12 +109,12 @@ The repository normally lives in =~/.emacs.d/=. It contains the configuration an
 | =lisp/editor/=            | Configures editing, key bindings, search and completion.       |
 | =lisp/languages/=         | Supports programming languages and file formats.               |
 | =lisp/tools/=             | Configures development tools and file management.              |
-| =lisp/apps/=              | Configures applications such as the EPUB reader and timer.      |
+| =lisp/apps/=              | Configures applications such as the EPUB reader and timer.     |
 | =site-lisp/=              | Contains libraries distributed with the repository.            |
 | =elpa/=                   | Holds packages installed locally by the Emacs package manager. |
-| =snippets/= and =misc/=   | Supply templates and resources such as word lists.            |
-| =docs/=                   | Contains the prerequisites, installation guide, and FAQ.      |
-| =custom-set-variables.el= | Stores settings saved through Emacs Customize.                |
+| =snippets/= and =misc/=   | Supply templates and resources such as word lists.             |
+| =docs/=                   | Contains the prerequisites, installation guide, and FAQ.       |
+| =custom-set-variables.el= | Stores settings saved through Emacs Customize.                 |
 | =~/.custom.el=            | Holds your own hand-written settings, rules, and commands.     |
 
 *** Startup and initialization
@@ -148,28 +132,28 @@ This distinction matters when a command is available but needs another program t
 *** Configuration modules
 Use this index for common changes. See [[file:init.el][init.el]] for the full startup order.
 
-| File                    | What it does                                                                           |
-|-------------------------+----------------------------------------------------------------------------------------|
-| [[file:lisp/core/init-utils.el][init-utils.el]]           | Provides shared functions for loading libraries, reading files, and running commands.  |
-| [[file:lisp/core/init-environment.el][init-environment.el]]  | Configures the runtime environment. |
-| [[file:lisp/core/init-defaults.el][init-defaults.el]]        | Sets editor defaults for normal startup. |
+| File                    | What it does                                                                          |
+|-------------------------+---------------------------------------------------------------------------------------|
+| [[file:lisp/core/init-utils.el][init-utils.el]]           | Provides shared functions for loading libraries, reading files, and running commands. |
+| [[file:lisp/core/init-environment.el][init-environment.el]]     | Configures the runtime environment.                                                   |
+| [[file:lisp/core/init-defaults.el][init-defaults.el]]        | Sets editor defaults for normal startup.                                              |
 | [[file:lisp/editor/init-chinese.el][init-chinese.el]]         | Sets Chinese fonts on Linux and provides pinyin sorting.                              |
-| [[file:lisp/editor/init-evil.el][init-evil.el]]            | Sets initial Evil states and defines text objects. |
-| [[file:lisp/editor/init-undo.el][init-undo.el]]            | Sets undo history limits and binds =undo-fu= and =vundo= commands. |
-| [[file:lisp/editor/init-text-object.el][init-text-object.el]]     | Finds the boundaries of filenames, paths, and statements for Evil text objects.        |
-| [[file:lisp/editor/init-leader.el][init-leader.el]]          | Defines shared prefixes, their Evil states and Which-Key hints. |
-| [[file:lisp/editor/init-hydra.el][init-hydra.el]]           | Defines Hydra menus and the keys that work while each menu is active.                  |
-| [[file:lisp/ui/init-windows.el][init-windows.el]]         | Configures window layout history and commands for changing splits.                     |
-| [[file:lisp/tools/init-project.el][init-project.el]]        | Finds project files and recent files. |
-| [[file:lisp/languages/init-yaml.el][init-yaml.el]]          | Configures Imenu navigation in =yaml-mode=. |
-| [[file:lisp/tools/init-apheleia.el][init-apheleia.el]]      | Configures code formatting and selects =shfmt= for shell scripts. |
-| [[file:lisp/tools/init-ast-grep.el][init-ast-grep.el]]      | Binds structural search and rewrite commands. |
-| [[file:lisp/tools/init-jupyter.el][init-jupyter.el]]        | Installs the =jupyter= package on Linux and WSL. |
-| [[file:lisp/editor/init-search.el][init-search.el]]          | Configures search history, Pinyin search and Wgrep. |
-| [[file:lisp/tools/init-git.el][init-git.el]]                | Configures Magit and the Git menu. |
-| [[file:lisp/tools/init-dired.el][init-dired.el]]            | Configures Dired and recent directories. |
-| [[file:lisp/editor/init-completing-read.el][init-completing-read.el]] | Configures how you filter, select, and export minibuffer candidates.                   |
-| [[file:lisp/editor/init-company.el][init-company.el]]         | Configures completion at point as you type in a buffer.                                |
+| [[file:lisp/editor/init-evil.el][init-evil.el]]            | Sets initial Evil states and defines text objects.                                    |
+| [[file:lisp/editor/init-undo.el][init-undo.el]]            | Sets undo history limits and binds =undo-fu= and =vundo= commands.                    |
+| [[file:lisp/editor/init-text-object.el][init-text-object.el]]     | Finds the boundaries of filenames, paths, and statements for Evil text objects.       |
+| [[file:lisp/editor/init-leader.el][init-leader.el]]          | Defines shared prefixes, their Evil states and Which-Key hints.                       |
+| [[file:lisp/editor/init-hydra.el][init-hydra.el]]           | Defines Hydra menus and the keys that work while each menu is active.                 |
+| [[file:lisp/ui/init-windows.el][init-windows.el]]         | Configures window layout history and commands for changing splits.                    |
+| [[file:lisp/tools/init-project.el][init-project.el]]         | Finds project files and recent files.                                                 |
+| [[file:lisp/languages/init-yaml.el][init-yaml.el]]            | Configures Imenu navigation in =yaml-mode=.                                           |
+| [[file:lisp/tools/init-apheleia.el][init-apheleia.el]]        | Configures code formatting and selects =shfmt= for shell scripts.                     |
+| [[file:lisp/tools/init-ast-grep.el][init-ast-grep.el]]        | Binds structural search and rewrite commands.                                         |
+| [[file:lisp/tools/init-jupyter.el][init-jupyter.el]]         | Installs the =jupyter= package on Linux and WSL.                                      |
+| [[file:lisp/editor/init-search.el][init-search.el]]          | Configures search history, Pinyin search and Wgrep.                                   |
+| [[file:lisp/tools/init-git.el][init-git.el]]             | Configures Magit and the Git menu.                                                    |
+| [[file:lisp/tools/init-dired.el][init-dired.el]]           | Configures Dired and recent directories.                                              |
+| [[file:lisp/editor/init-completing-read.el][init-completing-read.el]] | Configures how you filter, select, and export minibuffer candidates.                  |
+| [[file:lisp/editor/init-company.el][init-company.el]]         | Configures completion at point as you type in a buffer.                               |
 
 *** How modules work together
 For example, =init-project.el= defines =my-recentf= and binds it to =, r r=. The command chooses which files to offer and opens the one you select. =init-hydra.el= adds the same command to the launcher. The minibuffer uses the completion interface from =init-completing-read.el=.
