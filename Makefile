@@ -11,7 +11,7 @@ clean:
 	$(RM) *~
 	$(RM) \#*\#
 	$(RM) *.elc
-	$(RM) lisp/core/*.elc lisp/modules/*.elc
+	$(RM) lisp/*/*.elc
 
 githooks:
 	cd `git rev-parse --show-toplevel`/.git/hooks && ln -s ../../githooks/pre-commit pre-commit && cd -

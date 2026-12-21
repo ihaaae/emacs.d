@@ -70,7 +70,7 @@
 
 (when (featurep 'init-ai) (require 'gptel))
 
-(dolist (dir '("core" "modules"))
+(dolist (dir my-lisp-subdirs)
   (dolist (file (directory-files (expand-file-name dir my-lisp-dir) t "\\`init-.*\\.el\\'"))
     (let ((feature (intern (file-name-base file))))
       (when (or (featurep feature) (eq feature 'init-ediff))

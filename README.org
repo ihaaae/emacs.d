@@ -116,7 +116,11 @@ The repository normally lives in =~/.emacs.d/=. It contains the configuration an
 | =early-init.el=           | Sets up the initial frame and startup environment.             |
 | =init.el=                 | Selects and loads the configuration modules.                   |
 | =lisp/core/=              | Sets up packages, the environment, defaults and utilities.     |
-| =lisp/modules/=           | Groups commands, dependencies and bindings by feature.         |
+| =lisp/ui/=                | Controls themes, the mode line and window layout.              |
+| =lisp/editor/=            | Configures editing, key bindings, search and completion.       |
+| =lisp/languages/=         | Supports programming languages and file formats.               |
+| =lisp/tools/=             | Configures development tools and file management.              |
+| =lisp/apps/=              | Configures applications such as the EPUB reader and timer.      |
 | =site-lisp/=              | Contains libraries distributed with the repository.            |
 | =elpa/=                   | Holds packages installed locally by the Emacs package manager. |
 | =snippets/= and =misc/=   | Supply templates and resources such as word lists.            |
@@ -144,18 +148,18 @@ Use this index for common changes. See [[file:init.el][init.el]] for the full st
 | [[file:lisp/core/init-utils.el][init-utils.el]]           | Provides shared functions for loading libraries, reading files, and running commands.  |
 | [[file:lisp/core/init-environment.el][init-environment.el]]  | Configures the runtime environment. |
 | [[file:lisp/core/init-defaults.el][init-defaults.el]]        | Sets editor defaults for normal startup. |
-| [[file:lisp/modules/init-chinese.el][init-chinese.el]]         | Configures the =rimel= input method and its interaction with Evil Insert state.        |
-| [[file:lisp/modules/init-evil.el][init-evil.el]]            | Sets initial Evil states and defines text objects. |
-| [[file:lisp/modules/init-text-object.el][init-text-object.el]]     | Finds the boundaries of filenames, paths, and statements for Evil text objects.        |
-| [[file:lisp/modules/init-leader.el][init-leader.el]]          | Defines shared prefixes, their Evil states and Which-Key hints. |
-| [[file:lisp/modules/init-hydra.el][init-hydra.el]]           | Defines Hydra menus and the keys that work while each menu is active.                  |
-| [[file:lisp/modules/init-windows.el][init-windows.el]]         | Configures window layout history and commands for changing splits.                     |
-| [[file:lisp/modules/init-project.el][init-project.el]]        | Finds project files and recent files. |
-| [[file:lisp/modules/init-search.el][init-search.el]]          | Configures search history, Pinyin search and Wgrep. |
-| [[file:lisp/modules/init-git.el][init-git.el]]                | Configures Magit and the Git menu. |
-| [[file:lisp/modules/init-dired.el][init-dired.el]]            | Configures Dired and recent directories. |
-| [[file:lisp/modules/init-completing-read.el][init-completing-read.el]] | Configures how you filter, select, and export minibuffer candidates.                   |
-| [[file:lisp/modules/init-company.el][init-company.el]]         | Configures completion at point as you type in a buffer.                                |
+| [[file:lisp/editor/init-chinese.el][init-chinese.el]]         | Configures the =rimel= input method and its interaction with Evil Insert state.        |
+| [[file:lisp/editor/init-evil.el][init-evil.el]]            | Sets initial Evil states and defines text objects. |
+| [[file:lisp/editor/init-text-object.el][init-text-object.el]]     | Finds the boundaries of filenames, paths, and statements for Evil text objects.        |
+| [[file:lisp/editor/init-leader.el][init-leader.el]]          | Defines shared prefixes, their Evil states and Which-Key hints. |
+| [[file:lisp/editor/init-hydra.el][init-hydra.el]]           | Defines Hydra menus and the keys that work while each menu is active.                  |
+| [[file:lisp/ui/init-windows.el][init-windows.el]]         | Configures window layout history and commands for changing splits.                     |
+| [[file:lisp/tools/init-project.el][init-project.el]]        | Finds project files and recent files. |
+| [[file:lisp/editor/init-search.el][init-search.el]]          | Configures search history, Pinyin search and Wgrep. |
+| [[file:lisp/tools/init-git.el][init-git.el]]                | Configures Magit and the Git menu. |
+| [[file:lisp/tools/init-dired.el][init-dired.el]]            | Configures Dired and recent directories. |
+| [[file:lisp/editor/init-completing-read.el][init-completing-read.el]] | Configures how you filter, select, and export minibuffer candidates.                   |
+| [[file:lisp/editor/init-company.el][init-company.el]]         | Configures completion at point as you type in a buffer.                                |
 
 *** How modules work together
 For example, =init-project.el= defines =my-recentf= and binds it to =, r r=. The command chooses which files to offer and opens the one you select. =init-hydra.el= adds the same command to the launcher. The minibuffer uses the completion interface from =init-completing-read.el=.

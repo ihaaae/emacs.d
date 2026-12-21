@@ -42,7 +42,10 @@
 (defconst my-lisp-dir (concat my-emacs-d "lisp")
   "Directory of personal configuration.")
 
-(dolist (dir '("core" "modules"))
+(defconst my-lisp-subdirs '("core" "ui" "editor" "languages" "tools" "apps")
+  "Configuration directories relative to `my-lisp-dir'.")
+
+(dolist (dir my-lisp-subdirs)
   (add-to-list 'load-path (expand-file-name dir my-lisp-dir)))
 
 ;; Light weight mode, fewer packages are used.
