@@ -251,7 +251,7 @@ Press =M-x org-version=, then read online manual to set up.
 
 For example, =org-capture= requires [[http://orgmode.org/manual/Setting-up-capture.html#Setting-up-capture][manual setup]].
 
-Run =M-x org-open-at-point= to open link under cursor. Http link will be opened by built in browser. =C-u M-x org-open-at-point= uses the external browser specified by =browse-url-generic-program= whose value could be =/usr/bin/firefox=.
+Run =M-x org-open-at-point= to open the link under the cursor. Emacs uses =browse-url-browser-function= for web links.
 ** macOS user?
 Please replace legacy Emacs 22 and ctags with the new versions.
 
@@ -295,8 +295,6 @@ http_proxy=http://yourname:passwd@proxy.company.com:8080 emacs -nw
 #+end_src
 ** Network is blocked
 Try [[https://github.com/XX-net/XX-Net]]. Run command =http_proxy=http://127.0.0.1:8087 emacs -nw= in shell after starting XX-Net.
-** Email
-If you use Gnus for email, check =init-gnus.el= and read [[https://github.com/redguardtoo/mastering-emacs-in-one-year-guide/blob/master/gnus-guide-en.org][my Gnus tutorial]].
 ** Cannot download packages?
 Some package cannot be downloaded automatically because of network problem.
 
@@ -383,21 +381,6 @@ You might want to modify =include-system-site-packages= in =/path/to/my-venv/pyv
 
 ** Enable typewriter sounds when typing
 Run =M-x my-toggle-typewriter=. Please check bundled =typewriter-mode.el= for further setup.
-** pdf-tools
-Check its official documentation.
-
-Here is my setup in =~/.custom.el=,
-#+begin_src elisp
-;; @see https://github.com/vedang/pdf-tools/
-;; Don't bother Windows
-(when (and (display-graphic-p) (or my-linux-p my-macos-p))
-  (my-run-with-idle-timer
-   2
-   (lambda ()
-     (when my-macos-p
-       (setenv "PKG_CONFIG_PATH" "/usr/local/Cellar/zlib/1.2.8/lib/pkgconfig:/usr/local/lib/pkgconfig:/opt/X11/lib/pkgconfig"))
-     (pdf-loader-install))))
-#+end_src
 ** Better runtime performance
 *** Why opening file is slow
 Insert below code into =~/.custom.el=, replace "/home/user1/your-file-path" with the file you want to open,

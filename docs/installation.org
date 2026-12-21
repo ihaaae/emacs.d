@@ -102,8 +102,6 @@ Install Ctags (Universal Ctags is better. Exuberant Ctags is fine). On Windows, 
 - Required by =flymake= and =flycheck=
 **** [[https://mkvtoolnix.download/][mkvtoolnix]]
 - Used by hydra in dired buffer
-**** [[https://pdfgrep.org/][pdfgrep]]
-- Used by =my-pdfgrep-in-directory=
 **** [[https://github.com/psf/black][black]]
 Python formatter used by [[https://github.com/radian-software/apheleia][apheleia-mode]] which is not enabled by default.
 **** [[https://github.com/ast-grep/ast-grep][ast-grep]]

@@ -6,29 +6,12 @@
 (require 'cl-lib)
 
 (ert-deftest my-launcher-reflects-enabled-applications ()
-  (dolist (entry '((init-gnus . "bb") (init-emms . "R")
-                   (init-dictionary . "w") (init-pomodoro . "s1")))
+  (dolist (entry '((init-dictionary . "w") (init-pomodoro . "s1")))
     (let ((binding (lookup-key my-hydra-launcher/keymap (cdr entry))))
       (if (featurep (car entry))
           (should (commandp binding))
         (should-not (commandp binding)))))
   (should (commandp (lookup-key my-hydra-launcher/keymap "f"))))
-
-(ert-deftest my-rss-requires-mail-and-browser ()
-  (unless (and (featurep 'init-gnus) (featurep 'init-browser))
-    (should-not (featurep 'init-rss)))
-  (when (featurep 'init-gnus)
-    (require 'gnus-art)
-    (should (eq (featurep 'init-rss)
-                (commandp (lookup-key my-hydra-gnus-article/keymap "d"))))))
-
-(ert-deftest my-org-browser-binding-follows-browser-module ()
-  (skip-unless (featurep 'init-org))
-  (with-temp-buffer
-    (org-mode)
-    (evil-normal-state)
-    (should (eq (featurep 'init-browser)
-                (eq (key-binding (kbd "; g h")) 'my-browser-hacker-search)))))
 
 (ert-deftest my-visual-search-uses-selected-filename ()
   (save-window-excursion

@@ -63,7 +63,6 @@
     helpful ; @see https://github.com/Wilfred/helpful/pull/283, need unstable version
     esxml ; nov is dependent on latest esxml
     nov
-    bbdb
     gptel ; use its new features (https://github.com/karthink/gptel/pull/665) asap
     macher ; ai tool based on gptel
     esup ; Emacs start up profiler
@@ -88,14 +87,11 @@
     test-simple
     ;; }}
     iedit
-    pulseaudio-control
     undo-tree
     js-doc
     wgrep
     rimel ; terminal composition with read-key
     liberime
-    tablist ; required by pdf-tools
-    pdf-tools ; @see https://github.com/vedang/pdf-tools/issues/102
     groovy-mode
     company ; I won't wait another 2 years for stable
     simple-httpd

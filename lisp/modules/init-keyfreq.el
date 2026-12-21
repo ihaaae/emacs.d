@@ -86,7 +86,6 @@
           "^evil-"
           "^forward-"
           "^general-dispatch-self-insert-command-"
-          "^gnus-"
           "^ido-"
           "^isearch-"
           "^ivy-"
@@ -103,8 +102,7 @@
           "^web-mode"
           "^yas-"
           "^y-or-n-"
-          "^vertico-"
-          "emms-"))
+          "^vertico-"))
 
   (my-write-to-missing-file "()" keyfreq-file))
 

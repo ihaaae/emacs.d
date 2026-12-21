@@ -1,4 +1,4 @@
-personal_ws-1.1 en 363
+personal_ws-1.1 en 352
 acodec
 adoc
 aider
@@ -21,7 +21,6 @@ backend
 backends
 basedict
 basename
-bbdb
 beautfiy
 bigdict
 bigword
@@ -55,12 +54,10 @@ cygdrive
 cygpath
 cygwin
 dabbrev
-davmail
 debian
 defalias
 defun
 desc
-dianyou
 dicpath
 dir
 dired
@@ -92,7 +89,6 @@ elpa
 elpy
 emacs
 emmet
-emms
 english
 epub
 eshell
@@ -101,11 +97,9 @@ etags
 eval
 evilnc
 exe
-facebookmail
 fasd
 fastdef
 favourite
-featurep
 ffip
 ffmpeg
 filetype
@@ -213,7 +207,6 @@ myelpa
 need
 neotree
 newsrc
-nikola
 nonstopmode
 odt
 oneline
@@ -226,7 +219,6 @@ paredit
 pax
 pclip
 pdf
-pdfgrep
 perl
 physmem
 pinentry
@@ -246,10 +238,8 @@ proc
 profiler
 prog
 programmically
-pulseaudio
 pycache
 pyim
-qrencode
 quickstart
 rakefile
 rbxlx
@@ -270,7 +260,6 @@ ripgrep
 rjsx
 rmvb
 roblox
-rss
 runtime
 rxml
 salesforce

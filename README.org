@@ -127,12 +127,12 @@ The repository normally lives in =~/.emacs.d/=. It contains the configuration an
 *** Startup and initialization
 Emacs reads =early-init.el= first. [[file:init.el][init.el]] reads saved Customize settings and loads the modules in order. After Evil starts, =init-leader.el= defines shared prefixes. Each feature can then bind its own commands. Finally, =init-hydra.el= builds the launcher from the modules that loaded. Lightweight startup skips calls marked with a second argument of =t= and loads Ediff last.
 
-Music playback is off by default. To enable it, uncomment =(require-init 'init-emms t)= under “Optional applications” in =init.el= and restart Emacs. Comment out the line and restart to disable it again. Disabling a module leaves installed packages and personal data intact. To enable the feed reader, uncomment all three entries: =init-browser=, =init-gnus= and =init-rss=. Keep shared editing modules enabled because other modules use them.
+To disable the timer, comment out =(require-init 'init-pomodoro t)= under “Optional applications” in =init.el= and restart Emacs. Restore the line and restart to enable it again. Disabling a module leaves installed packages and personal data intact. Keep shared editing modules enabled because other modules use them.
 
 During normal startup, Emacs schedules =~/.custom.el= to load once it becomes idle. By then, the configuration modules have already read some settings. Other settings may take effect later, when you first use a library or run a command.
 
 *** Packages and external dependencies
-[[file:lisp/core/init-elpa.el][init-elpa.el]] configures package archives and installs shared dependencies. Each feature calls =require-package= for its own dependencies and declares its own autoloads. Packages in =elpa/= can depend on one another. For example, the =jupyter= package still needs =simple-httpd= when you disable the standalone HTTP server. Libraries in =site-lisp/= ship with the repository.
+[[file:lisp/core/init-elpa.el][init-elpa.el]] configures package archives and installs shared dependencies. Each feature calls =require-package= for its own dependencies and declares its own autoloads. Packages in =elpa/= can depend on one another. For example, =jupyter= needs =simple-httpd=. Libraries in =site-lisp/= ship with the repository.
 
 This distinction matters when a command is available but needs another program to do its work. For example, the configuration includes commands for navigating a symbol index, but you need Ctags on your system to build one.
 

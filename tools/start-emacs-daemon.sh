@@ -18,7 +18,7 @@ rm -f "$HOME/.emacs.d/server/server"
 if [ "$OS" = "Darwin" ]; then
   EMACS="/opt/homebrew/bin/emacs"
 else
-  EMACS="/usr/bin/emacs"
+  EMACS="emacs"
 fi
 
 # Start or stop Emacs daemon
@@ -33,9 +33,8 @@ else
   exec "$EMACS" -Q --daemon \
     -l "$HOME/.emacs.d/early-init.el" \
     -l "$HOME/.emacs.d/init.el" \
-    --eval "(when (featurep 'init-gnus) (load \"~/.gnus.el\" t))" \
     $EXTRA_ARGS \
-    --eval "(progn (require 'server) (unless (server-running-p) (server-start)) (require 'org) (when (featurep 'init-emms) (require 'emms)))"
+    --eval "(progn (require 'server) (unless (server-running-p) (server-start)) (require 'org))"
 
   # macOS notification
   if [ "$OS" = "Darwin" ]; then
