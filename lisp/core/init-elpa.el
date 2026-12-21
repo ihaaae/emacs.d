@@ -90,8 +90,6 @@
     undo-tree
     js-doc
     wgrep
-    rimel ; terminal composition with read-key
-    liberime
     groovy-mode
     company ; I won't wait another 2 years for stable
     simple-httpd

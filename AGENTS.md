@@ -23,9 +23,8 @@ Evil can restore a buffer’s input method on re-entering Insert. Check `current
 
 | Behavior | Source |
 | --- | --- |
-| Enter Insert or toggle Rimel | [init-chinese.el · my-toggle-input-method](lisp/editor/init-chinese.el) also configures comma handling and terminal ESC for Rimel. |
 | Suspend `kj` in the current buffer | [init-evil.el · evil-escape-inhibit-functions](lisp/editor/init-evil.el) checks the buffer’s input method. |
-| Report state without changing it | [init-chinese.el · my-report-input-method](lisp/editor/init-chinese.el) reports the input method. [init-evil.el · my-show-evil-state](lisp/editor/init-evil.el) updates the mode line. |
+| Report state without changing it | [init-evil.el · my-show-evil-state](lisp/editor/init-evil.el) updates the mode line. |
 
 ## 2. Keymaps, key bindings, and commands
 

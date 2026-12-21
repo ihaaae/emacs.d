@@ -313,12 +313,6 @@ You can set =my-initial-evil-state-per-major-mode= to customize the initial evil
 ;; `diff-mode' uses Emacs original key bindings
 (push '(diff-mode . emacs) my-initial-evil-state-per-major-mode)
 #+end_src
-** Chinese Input Method Editor
-This setup uses [[https://github.com/emacs-rime/rimel][Rimel]] with Flypy (小鹤音形). On macOS, first deploy Flypy in Squirrel and install the Xcode Command Line Tools. Start Emacs once to install the packages, quit it, then run =tools/setup-rime.sh= from the repository root.
-
-The script verifies the librime download, builds liberime, and copies the schema from =misc/rime/= and dictionaries from =~/Library/Rime/= into =var/rime/=. Edit personal entries in =~/Library/Rime/flypy_user.txt=. Rerun the script with Emacs closed after updating the dictionaries or liberime. This replaces the local copies without changing Squirrel. Keep both =flypy.table.bin= and =flypy.reverse.bin= in the build directory. With these files, deployment can succeed even if librime reports a missing =flypy.dict.yaml=.
-
-Press =C-\= or =, /= in Normal to enter Insert with Chinese input, or in Insert to toggle it. Graphical frames show candidates in a row near the cursor using Posframe. Terminal frames use the echo area. During composition, press =ESC= to cancel before switching input methods. Another =ESC= returns to Normal. In English buffers =kj= still exits Insert.
 ** Install multiple versions of Emacs
 Run below commands to install Emacs 26.3 into the directory =~/myemacs/26.3=:
 #+begin_src bash

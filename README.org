@@ -153,7 +153,7 @@ Use this index for common changes. See [[file:init.el][init.el]] for the full st
 | [[file:lisp/core/init-utils.el][init-utils.el]]           | Provides shared functions for loading libraries, reading files, and running commands.  |
 | [[file:lisp/core/init-environment.el][init-environment.el]]  | Configures the runtime environment. |
 | [[file:lisp/core/init-defaults.el][init-defaults.el]]        | Sets editor defaults for normal startup. |
-| [[file:lisp/editor/init-chinese.el][init-chinese.el]]         | Configures the =rimel= input method and its interaction with Evil Insert state.        |
+| [[file:lisp/editor/init-chinese.el][init-chinese.el]]         | Sets Chinese fonts on Linux and provides pinyin sorting.                              |
 | [[file:lisp/editor/init-evil.el][init-evil.el]]            | Sets initial Evil states and defines text objects. |
 | [[file:lisp/editor/init-undo.el][init-undo.el]]            | Sets undo history limits and binds =undo-fu= and =vundo= commands. |
 | [[file:lisp/editor/init-text-object.el][init-text-object.el]]     | Finds the boundaries of filenames, paths, and statements for Evil text objects.        |

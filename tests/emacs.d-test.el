@@ -54,25 +54,19 @@
     (should (commandp (key-binding (kbd "SPC n"))))))
 
 (ert-deftest my-input-method-keeps-evil-escape-local ()
-  (skip-unless (featurep 'init-chinese))
-  ;; Exercise Evil's restore path without needing a native module on CI.
   (let ((default-input-method "latin-1-prefix")
         (input-method-history nil))
     (with-temp-buffer
       (text-mode)
-      (evil-normal-state)
-      (my-toggle-input-method)
-      (should (evil-insert-state-p))
+      (evil-insert-state)
+      (toggle-input-method)
       (should (equal current-input-method default-input-method))
       (should (run-hook-with-args-until-success 'evil-escape-inhibit-functions))
       (with-temp-buffer
         (should evil-escape-mode)
         (should-not (run-hook-with-args-until-success 'evil-escape-inhibit-functions)))
-      (evil-normal-state)
-      (my-toggle-input-method)
-      (should (equal current-input-method default-input-method))
-      (my-toggle-input-method)
-      (should-not current-input-method))))
+      (toggle-input-method)
+      (should-not (run-hook-with-args-until-success 'evil-escape-inhibit-functions)))))
 
 (ert-deftest my-spell-check-buffer-reports-missing-backend ()
   (skip-unless (featurep 'init-spelling))
