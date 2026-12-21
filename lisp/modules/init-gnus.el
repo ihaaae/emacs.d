@@ -126,29 +126,6 @@
     ;; (message "rlt=%s" rlt)
     rlt))
 
-(with-eval-after-load 'init-org
-  (autoload 'org-mime-htmlize "org-mime" nil t)
-  (autoload 'org-mime-edit-mail-in-org-mode "org-mime" nil t)
-  (autoload 'org-mime-revert-to-plain-text-mail "org-mime" nil t)
-  (autoload 'org-mime-org-buffer-htmlize "org-mime" nil t)
-  (autoload 'org-mime-org-subtree-htmlize "org-mime" nil t)
-
-  ;; {{ @see http://orgmode.org/worg/org-contrib/org-mime.html
-  (with-eval-after-load 'org-mime
-    (setq org-mime-export-options '(:section-numbers nil :with-author nil :with-toc nil))
-    (defun org-mime-html-hook-setup ()
-      (org-mime-change-element-style "pre"
-                                     "color:#E6E1DC; background-color:#232323; padding:0.5em;")
-      (org-mime-change-element-style "blockquote"
-                                     "border-left: 2px solid gray; padding-left: 4px;"))
-    (add-hook 'org-mime-html-hook 'org-mime-html-hook-setup))
-  ;; }}
-
-  (add-hook 'org-mode-hook
-            (lambda ()
-              (unless (my-buffer-file-temp-p)
-                (local-set-key (kbd "C-c M-o") #'org-mime-org-buffer-htmlize)))))
-
 (with-eval-after-load 'init-defaults
   (add-to-list 'my-auto-save-exclude-major-mode-list 'message-mode))
 
@@ -231,7 +208,6 @@
       ("s" message-send-and-exit "Send mail")
       ("b" dianyou-switch-gnus-buffer "Switch Gnus buffer")
       ("i" dianyou-insert-email-address-from-received-mails "Insert email address")
-      ,@(when (featurep 'init-org) '(("H" org-mime-htmlize "Convert to HTML mail")))
       ("p" dianyou-paste-image-from-clipboard "Paste image from clipboard")
       ("q" nil "Quit"))
    t))

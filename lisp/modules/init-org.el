@@ -5,14 +5,6 @@
 ;;; Code:
 
 (require-package 'toc-org)
-(require-package 'htmlize) ; prefer stable version
-(require-package 'org-re-reveal)
-
-(autoload 'org2nikola-export-subtree "org2nikola" "" t)
-(autoload 'org2nikola-rerender-published-posts "org2nikola" "" t)
-
-;; some cool org tricks
-;; @see http://emacs.stackexchange.com/questions/13820/inline-verbatim-and-code-with-quotes-in-org-mode
 
 (with-eval-after-load 'org-clock
   ;; Change task state to STARTED when clocking in
@@ -35,10 +27,6 @@
 
   (define-key org-clock-mode-line-map [header-line mouse-2] 'org-clock-goto)
   (define-key org-clock-mode-line-map [header-line mouse-1] 'org-clock-menu))
-
-;; {{ org2nikola set up
-(setq org2nikola-output-root-directory "~/.config/nikola")
-;; }}
 
 (defun org-mode-hook-setup ()
   "Set up `org-mode'."
@@ -79,82 +67,18 @@ ARG is ignored."
       (set-window-configuration my-org-src--saved-temp-window-config)
       (setq my-org-src--saved-temp-window-config nil)))
 
-
   ;; org 9.3 do not restore windows layout when editing special element
   (advice-add 'org-edit-special :before 'my-org-edit-special)
   (advice-add 'org-edit-src-exit :after 'my-org-edit-src-exit)
   ;; }}
 
-  ;; for `org-latex-preview', cli tool dvisvgm is required.
-  (setq org-preview-latex-default-process 'dvisvgm) ; dvi => svg
-  ;; (setq org-latex-preview-auto-mode t) ; may hang GUI emacs
-  (plist-put org-format-latex-options :scale 2.0) ; adjust svg image in `org-latex-preview'
-
   (my-ensure 'org-clock)
-
-  ;; org-re-reveal requires org 8.3
-  (my-ensure 'org-re-reveal)
-
-  ;; odt export
-  (push 'odt org-export-backends)
-
-  ;; markdown export
-  (my-ensure 'ox-md)
-  (add-to-list 'org-export-backends 'md)
-
-  (defun my-org-publish-hack (orig-func &rest args)
-    "Stop running `major-mode' hook when `org-publish'."
-    (let* ((my-load-user-customized-major-mode-hook nil))
-      (apply orig-func args)))
-  (advice-add 'org-publish :around #'my-org-publish-hack)
-
-  ;; {{ convert from odt to other format (doc, pdf, ...)
-  (defun my-setup-odt-org-convert-process ()
-    (interactive)
-    (let* ((cmd "/Applications/LibreOffice.app/Contents/MacOS/soffice"))
-      (when (and my-macos-p (file-exists-p cmd))
-        ;; org v8
-        (setq org-odt-convert-processes
-              '(("LibreOffice" "/Applications/LibreOffice.app/Contents/MacOS/soffice --headless --convert-to %f%x --outdir %d %i"))))))
-  (my-setup-odt-org-convert-process)
-  ;; }}
 
   (defun my-org-refile-hack (orig-func &rest args)
     "When `org-refile' scans org files, skip user's own code in `org-mode-hook'."
     (let* ((my-force-buffer-file-temp-p t))
       (apply orig-func args)))
   (advice-add 'org-refile :around #'my-org-refile-hack)
-
-  ;; {{ export org-mode in Chinese into PDF
-  ;; @see http://freizl.github.io/posts/tech/2012-04-06-export-orgmode-file-in-Chinese.html
-  ;; and you need install texlive-xetex on different platforms
-  ;; To install texlive-xetex:
-  ;;    `sudo USE="cjk" emerge texlive-xetex` on Gentoo Linux
-  (setq org-latex-pdf-process
-        '("xelatex -interaction nonstopmode -output-directory %o %f"
-          "xelatex -interaction nonstopmode -output-directory %o %f"
-          "xelatex -interaction nonstopmode -output-directory %o %f")) ;; org v8
-  ;; }}
-
-  ;; {{ org-babel
-  (org-babel-do-load-languages
-   'org-babel-load-languages
-   `((emacs-lisp . t)
-     (julia . t)
-     (python . t)
-     (C . t)
-     (lisp . t)
-     (latex . t)
-     (shell . t)
-     (lua . t)
-     (js . t)
-     ,@(when (and (featurep 'init-science) (or my-linux-p my-wsl-p)
-                  (executable-find "jupyter"))
-         '((jupyter . t)))))
-
-  ;; disable prompt when executing code block in org mode
-  (setq org-confirm-babel-evaluate nil)
-  ;; }}
 
   ;; misc
   (setq org-log-done 'time
@@ -164,15 +88,12 @@ ARG is ignored."
         org-agenda-include-diary t
         org-agenda-window-setup 'current-window
         org-fast-tag-selection-single-key 'expert
-        org-export-kill-product-buffer-when-displayed t
         ;; org-startup-indented t
         ;; {{ org 8.2.6 has some performance issue. Here is the workaround.
         ;; @see http://punchagan.muse-amuse.in/posts/how-i-learnt-to-use-emacs-profiler.html
         org-agenda-inhibit-startup t ;; ~50x speedup
         org-agenda-use-tag-inheritance nil ;; 3-4x speedup
         ;; }}
-        ;; org v8
-        org-odt-preferred-output-format "doc"
         org-tags-column 80
 
         ;; Refile targets include this file and any file contributing to the agenda - up to 5 levels deep
@@ -183,33 +104,12 @@ ARG is ignored."
                                   (sequence "WAITING(w@/!)" "SOMEDAY(S)" "PROJECT(P@)" "|" "CANCELLED(c@/!)")))
         org-imenu-depth 5))
 
-;; {{ support MY packages which are not included in melpa
-(setq org2nikola-use-verbose-metadata t) ; for nikola 7.7+
-;; }}
-
 (defun my-insert-file-link-from-clipboard ()
   "Make sure the full path of file exist in clipboard.
 This command will convert full path into relative path.
 Then insert it as a local file link in `org-mode'."
   (interactive)
   (insert (format "[[file:%s]]" (file-relative-name (my-gclip)))))
-
-(defvar org-agenda-files)
-(defvar org-tags-match-list-sublevels)
-(defvar my-org-agenda-files '("~/blog/")
-  "My org agenda files.")
-(defun my-org-tags-view (&optional match)
-  "Show all headlines for org files matching a TAGS criterion.
-MATCH is optional tag match."
-  (interactive)
-  (let* ((org-agenda-files my-org-agenda-files)
-         (org-tags-match-list-sublevels nil))
-    (org-tags-view nil match)))
-
-(defun my-org-tags-view-food ()
-  "Show all headlines for org files matching a TAGS criterion."
-  (interactive)
-  (my-org-tags-view "food"))
 
 (defun org-mode-hook-hydra-setup ()
   "Set up hydra for org file."
@@ -218,7 +118,6 @@ MATCH is optional tag match."
 
 (evil-declare-key 'normal org-mode-map
   "gh" 'outline-up-heading
-  "gl" 'org-latex-preview
   "$" 'org-end-of-line ; smarter behavior on headlines etc.
   "^" 'org-beginning-of-line ; ditto
   "<" 'org-do-promote

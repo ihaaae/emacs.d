@@ -182,9 +182,6 @@ If HINT is empty, use symbol at point."
    (t
     (read-string hint))))
 
-(defvar my-load-user-customized-major-mode-hook t
-  "This flag is set to nil when exporting org file's code snippet.")
-
 (defun my-buffer-too-big-p ()
   "Test if current buffer is too big."
   ;; 5000 lines
@@ -202,11 +199,8 @@ If HINT is empty, use symbol at point."
   (interactive)
   (let* ((f (buffer-file-name)) (rlt t))
     (cond
-     ((not my-load-user-customized-major-mode-hook)
-      (setq rlt t))
-
      ((and (buffer-name) (string-match "\\* Org SRc" (buffer-name)))
-      ;; org-babel edit inline code block need calling hook
+      ;; Run editing hooks in Org source buffers.
       (setq rlt nil))
 
      ((null f)
@@ -381,13 +375,6 @@ Supports: Windows/WSL (clip.exe), Cygwin, macOS (via SSH), and xclip."
 
 ;; reply y/n instead of yes/no
 (fset 'yes-or-no-p 'y-or-n-p)
-;; {{ code is copied from https://liu233w.github.io/2016/09/29/org-python-windows.org/
-
-(defun my-org-babel-execute:python-hack (orig-func &rest args)
-  "Make sure code is in utf-8 coding before running it.
-ORIG-FUNC and ARGS are used."
-  (let ((coding-system-for-write 'utf-8))
-    (apply orig-func args)))
 
 (defun my-setup-language-and-encode (language-name coding-system)
   "Set up LANGUAGE-NAME and CODING-SYSTEM at Windows.
@@ -400,9 +387,7 @@ For example,
     ;; (when (eq coding-system 'gbk))
     (prefer-coding-system 'utf-8)
     (set-terminal-coding-system coding-system)
-    (modify-coding-system-alist 'process "*" coding-system))
-  (advice-add 'org-babel-execute:python :around #'my-org-babel-execute:python-hack))
-;; }}
+    (modify-coding-system-alist 'process "*" coding-system)))
 
 (defun my-current-file-relative-path ()
   "Get relative path of current file."

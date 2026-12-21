@@ -46,8 +46,7 @@
   (require 'gnus-sum)
   (require 'gnus-msg)
   (require 'gnus-topic)
-  (require 'gnus-art)
-  (when (featurep 'init-org) (require 'org-mime)))
+  (require 'gnus-art))
 (require 'magit)
 (require 'magit-refs)
 (require 'git-link)
@@ -83,7 +82,7 @@
 (require 'exec-path-from-shell)
 (when (featurep 'init-dictionary) (require 'dictionary))
 (require 'company-ispell)
-(when (featurep 'init-science) (require 'ob-sagemath))
+(when (featurep 'init-science) (require 'sage-shell-mode))
 
 (when (featurep 'init-ai) (require 'gptel))
 

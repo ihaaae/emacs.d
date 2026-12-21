@@ -73,7 +73,6 @@
     glsl-mode
     highlight-symbol
     undo-fu
-    ob-sagemath
     command-log-mode
     evil ; @see https://github.com/emacs-evil/evil/commit/19cc5f8eef8bfffdec8082b604c7129782acb332
     vimrc-mode
@@ -111,7 +110,6 @@
     buffer-move
     regex-tool
     legalese
-    htmlize
     scratch
     inflections
     lua-mode

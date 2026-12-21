@@ -62,16 +62,6 @@ But there is a simple workaround:
 - copy data files and the script named =fortune-zh= into corresponding folders which =fortune= is using. You may need edit the file =fortune-zh= before copying
 **** aspell or hunspell
 - Required by =flyspell=
-**** divsvgm
-- Required by =M-x org-latex-preview=
-**** latex
-- Required by =M-x org-latex-preview=
-- Run =brew install --cask mactex= on macOS
-- Run =apt install texlive-full= or =apt install texlive-latex-base texlive-fonts-recommended texlive-latex-extra texlive-science cm-super= on Debian/Ubuntu Linux
-**** identify from [[http://www.imagemagick.org/][ImageMagick]]
-- Required by =org-mode= to export org file to odt containing images
-**** zip and unzip
-- Required by =org-mode= to export org file to odt file
 **** xsel or xclip
 - Required by my clipboard command =copy-to-x-clipboard= and =paste-from-x-clipboard= under Linux
 **** [[http://www.cmake.org][CMake]]
@@ -88,10 +78,6 @@ Install Ctags (Universal Ctags is better. Exuberant Ctags is fine). On Windows, 
 - It creates tags file for code navigation and code completion
 - Required by many tags related packages
 - See [[http://redguardtoo.github.io/?p=1057][How to use ctags in Emacs effectively]]
-**** LibreOffice
-- Only its executable =soffice= is used for converting odt file into doc/pdf
-- Conversion happens automatically when exporting org-mode to odt
-- The conversion command is defined in variable =org-export-odt-convert-processes=
 **** js-beautify
 - Beautify javascript code
 - Install [[http://pip.readthedocs.org/en/stable/installing/][pip]] through OS package manager, then =pip install jsbeautifier=
