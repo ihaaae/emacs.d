@@ -263,8 +263,7 @@
   "db" 'my-dict-complete-definition ; details
   "dt" 'my-dict-simple-definition ; summary
   "dd" 'my-lookup-dict-org
-  "mm" 'my-lookup-doc-in-man
-  "gh" 'my-browser-hacker-search)
+  "mm" 'my-lookup-doc-in-man)
 
 (provide 'init-leader)
 ;;; init-leader.el ends here

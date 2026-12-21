@@ -32,15 +32,12 @@
     calc-mode
     calc-trail-mode
     comint-mode
-    gnus-group-mode
     gud-mode
     org-mode
     vc-git-log-edit-mode
     log-edit-mode
     term-mode
     speedbar-mode
-    gnus-summary-mode
-    gnus-article-mode
     calendar-mode)
   "Major modes without line number.")
 

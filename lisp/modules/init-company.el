@@ -169,8 +169,6 @@ ORIG-FUNC and ARGS are used."
       (setq company-ispell-dictionary
             (concat my-emacs-d "misc/english-words.txt"))))))
 
-;; message-mode use company-bbdb.
-;; So we should NOT turn on company-ispell
 (add-hook 'org-mode-hook 'my-company-ispell-setup)
 ;; }}
 

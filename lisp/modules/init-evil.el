@@ -4,6 +4,9 @@
 
 ;;; Code:
 
+(require-package 'hydra)
+(require 'hydra)
+
 ;; My frequently used commands are listed here
 
 (evil-mode 1)

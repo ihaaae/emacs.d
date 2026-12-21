@@ -256,12 +256,10 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'groovy-mode)
 (require-package 'winum)
 (require-package 'unfill)
-(require-package 'eww-lnum)
 (require-package 'buffer-move)
 (require-package 'ace-window)
 (require-package 'cmake-mode)
 (require-package 'cpputils-cmake)
-(require-package 'bbdb)
 ;; rvm-open-gem to get gem's code
 (require-package 'rvm)
 ;; C-x r l to list bookmarks

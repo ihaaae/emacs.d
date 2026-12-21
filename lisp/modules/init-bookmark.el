@@ -11,12 +11,9 @@ If bookmark with same file name already exists, override it quietly."
   (my-ensure 'bookmark)
   (bookmark-maybe-load-default-file)
 
-  (let* ((filename (cond
-                    ((eq major-mode 'eww-mode)
-                     (eww-current-url))
-                    (t
-                     (and buffer-file-name
-                          (expand-file-name buffer-file-name)))))
+  (let* ((filename (if (and (featurep 'init-browser) (eq major-mode 'eww-mode))
+                       (eww-current-url)
+                     (and buffer-file-name (expand-file-name buffer-file-name))))
          existing-bookmark)
     (when (setq existing-bookmark
                 (cl-find-if (lambda (b)

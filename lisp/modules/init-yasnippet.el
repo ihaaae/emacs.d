@@ -44,19 +44,6 @@ ORIG-FUNC and ARGS is used."
                            (setq rlt elem)))) a)
                sep)))
 
-(defun my-yas-get-first-name-from-to-field ()
-  "Get first name from email's to field."
-  (let ((rlt "AGENT_NAME") str)
-    (save-excursion
-      (goto-char (point-min))
-      ;; first line in email could be some hidden line containing NO to field
-      (setq str (my-buffer-str)))
-    ;; (message "str=%s" str)
-    (if (string-match "^To: \"?\\([a-zA-Z]+\\)" str)
-        (setq rlt (capitalize (match-string 1 str))))
-    ;; (message "rlt=%s" rlt)
-    rlt))
-
 (defun my-yas-camelcase-to-string-list (str)
   "Convert camelcase STR into string list."
   (let* ((case-fold-search nil)

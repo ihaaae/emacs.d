@@ -58,16 +58,7 @@
                                 (mode . org-agenda-mode)))
 
                  ("emacs" (or (name . "^\\*scratch\\*$")
-                              (name . "^\\*Messages\\*$")))
-
-                 ("gnus" (or (mode . message-mode)
-                             (mode . bbdb-mode)
-                             (mode . mail-mode)
-                             (mode . gnus-group-mode)
-                             (mode . gnus-summary-mode)
-                             (mode . gnus-article-mode)
-                             (name . "^\\.bbdb$")
-                             (name . "^\\.newsrc-dribble")))))))
+                              (name . "^\\*Messages\\*$")))))))
   (defun my-ibuffer-mode-hook-setup ()
     (unless (eq ibuffer-sorting-mode 'filename/process)
       (ibuffer-do-sort-by-filename/process))

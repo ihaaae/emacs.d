@@ -27,16 +27,13 @@ if [ "$1" = "stop" ]; then
 else
   EXTRA_ARGS=""
 
-  if [ -f "$HOME/.gnus.el" ]; then
-    EXTRA_ARGS="$EXTRA_ARGS -l $HOME/.gnus.el"
-  fi
-
   if [ -f "$HOME/.emacs-daemon-setup.el" ]; then
     EXTRA_ARGS="$EXTRA_ARGS -l $HOME/.emacs-daemon-setup.el"
   fi
   exec "$EMACS" -Q --daemon \
     -l "$HOME/.emacs.d/early-init.el" \
     -l "$HOME/.emacs.d/init.el" \
+    --eval "(when (featurep 'init-gnus) (load \"~/.gnus.el\" t))" \
     $EXTRA_ARGS \
     --eval "(progn (require 'server) (unless (server-running-p) (server-start)) (require 'org) (when (featurep 'init-emms) (require 'emms)))"
 

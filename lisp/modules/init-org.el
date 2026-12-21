@@ -33,24 +33,10 @@
 (setq org2nikola-output-root-directory "~/.config/nikola")
 ;; }}
 
-;; {{ @see http://orgmode.org/worg/org-contrib/org-mime.html
-(with-eval-after-load 'org-mime
-  (setq org-mime-export-options '(:section-numbers nil :with-author nil :with-toc nil))
-  (defun org-mime-html-hook-setup ()
-    (org-mime-change-element-style "pre"
-                                   "color:#E6E1DC; background-color:#232323; padding:0.5em;")
-    (org-mime-change-element-style "blockquote"
-                                   "border-left: 2px solid gray; padding-left: 4px;"))
-  (add-hook 'org-mime-html-hook 'org-mime-html-hook-setup))
-;; }}
-
 (defun org-mode-hook-setup ()
   "Set up `org-mode'."
   (unless (my-buffer-file-temp-p)
     (setq-local evil-auto-indent nil)
-
-    ;; org-mime setup, run this command in org-file, than yank in `message-mode'
-    (local-set-key (kbd "C-c M-o") 'org-mime-org-buffer-htmlize)
 
     ;; don't spell check double words
     (setq-local wucuo-flyspell-check-doublon nil)

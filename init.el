@@ -106,7 +106,6 @@
   (require-init 'init-linum-mode)
   (require-init 'init-git)
   (require-init 'init-clipboard)
-  (require-init 'init-gnus t)
   (require-init 'init-term-mode t)
   (require-init 'init-chinese t) ;; cannot be idle-required
   ;; need statistics of keyfreq asap
@@ -131,6 +130,9 @@
   (require-init 'init-dictionary t)
   (require-init 'init-emms t)
   (require-init 'init-browser t)
+  (require-init 'init-contacts t)
+  (require-init 'init-gnus t)
+  (when (and (featurep 'init-gnus) (featurep 'init-browser)) (require-init 'init-rss t))
   (require-init 'init-shackle t)
   (require-init 'init-dired t)
   (require-init 'init-pdf t)

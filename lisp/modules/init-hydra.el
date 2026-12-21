@@ -4,9 +4,6 @@
 
 ;;; Code:
 
-(require-package 'hydra)
-(require 'hydra)
-
 ;; Build the menu after loading the modules, including when running compiled Lisp.
 (eval
  `(defhydra my-hydra-launcher (:color blue)
@@ -74,89 +71,6 @@
   "Set up hydra for `ffip-diff-mode'."
   (local-set-key (kbd "C-c C-y") 'my-hydra-diff/body))
 (add-hook 'ffip-diff-mode-hook 'ffip-diff-mode-hook-hydra-setup)
-
-;; Setup for `gnus-summary-mode'
-(with-eval-after-load 'gnus-sum
-  (defhydra my-hydra-gnus-summary (:color blue)
-    "
-[_F_] Forward (C-c C-f)             [_s_] Show thread
-[_e_] Resend (S D e)                [_h_] Hide thread
-[_r_] Reply                         [_n_] Refresh (/ N)
-[_R_] Reply with original           [_!_] Mail -> disk
-[_w_] Reply all (S w)               [_d_] Disk -> mail
-[_W_] Reply all with original (S W) [_c_] Read all
-[_G_] Search current folder         [_#_] Mark
-[_b_] Switch Gnus buffer            [_A_] Show Raw article
-"
-    ("s" gnus-summary-show-thread)
-    ("h" gnus-summary-hide-thread)
-    ("n" gnus-summary-insert-new-articles)
-    ("F" gnus-summary-mail-forward)
-    ("!" gnus-summary-tick-article-forward)
-    ("b" dianyou-switch-gnus-buffer)
-    ("d" gnus-summary-put-mark-as-read-next)
-    ("c" gnus-summary-catchup-and-exit)
-    ("e" gnus-summary-resend-message-edit)
-    ("R" gnus-summary-reply-with-original)
-    ("r" gnus-summary-reply)
-    ("W" gnus-summary-wide-reply-with-original)
-    ("w" gnus-summary-wide-reply)
-    ("#" gnus-topic-mark-topic)
-    ("A" gnus-summary-show-raw-article)
-    ("G" dianyou-group-make-nnir-group)
-    ("q" nil))
-  ;; y is not used by default
-  (define-key gnus-summary-mode-map "y" 'my-hydra-gnus-summary/body))
-
-;; gnus-article-mode
-(with-eval-after-load 'gnus-art
-  (defhydra my-hydra-gnus-article (:color blue)
-    "
-[_o_] Save attachment        [_F_] Forward
-[_v_] Play video/audio       [_r_] Reply
-[_d_] CLI to download stream [_R_] Reply with original
-[_B_] Open external browser  [_w_] Reply all (S w)
-[_;_] Click link/button      [_W_] Reply all with original (S W)
-[_b_] Switch Gnus buffer
-"
-    ("F" gnus-summary-mail-forward)
-    ("r" gnus-summary-reply)
-    ("R" gnus-article-reply-with-original)
-    ("w" gnus-summary-wide-reply)
-    ("W" gnus-article-wide-reply-with-original)
-    ("o" (lambda () (interactive) (let* ((file (gnus-mime-save-part))) (when file (my-copy-yank-str file)))))
-    ("v" my-browser-open-with-media-player)
-    ("d" my-browser-download-rss-stream)
-    ("B" my-browser-open-link-or-image-or-url)
-    (";" eww-lnum-follow)
-    ("b" dianyou-switch-gnus-buffer)
-    ("q" nil))
-  ;; y is not used by default
-  (define-key gnus-article-mode-map "y" 'my-hydra-gnus-article/body))
-
-;; message-mode
-(with-eval-after-load 'message
-  (defhydra my-hydra-message (:color blue)
-    "
-[_c_] Complete mail address [_H_] convert to html mail
-[_a_] Attach file           [_p_] Paste image from clipboard
-[_s_] Send mail (C-c C-c)
-[_b_] Switch Gnus buffer
-[_i_] Insert email address
-"
-    ("c" bbdb-complete-mail)
-    ("a" mml-attach-file)
-    ("s" message-send-and-exit)
-    ("b" dianyou-switch-gnus-buffer)
-    ("i" dianyou-insert-email-address-from-received-mails)
-    ("H" org-mime-htmlize)
-    ("p" dianyou-paste-image-from-clipboard)
-    ("q" nil)))
-
-(defun message-mode-hook-hydra-setup ()
-  "Set up hydra for `message-mode'."
-  (local-set-key (kbd "C-c C-y") 'my-hydra-message/body))
-(add-hook 'message-mode-hook 'message-mode-hook-hydra-setup)
 
 ;; {{ dired
 
