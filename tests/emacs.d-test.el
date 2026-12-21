@@ -22,12 +22,13 @@
     (should (eq (featurep 'init-rss)
                 (commandp (lookup-key my-hydra-gnus-article/keymap "d"))))))
 
-(ert-deftest my-org-keeps-browser-binding-with-pdf-enabled ()
-  (skip-unless (and (featurep 'init-org) (featurep 'init-browser)))
+(ert-deftest my-org-browser-binding-follows-browser-module ()
+  (skip-unless (featurep 'init-org))
   (with-temp-buffer
     (org-mode)
     (evil-normal-state)
-    (should (eq (key-binding (kbd "; g h")) 'my-browser-hacker-search))))
+    (should (eq (featurep 'init-browser)
+                (eq (key-binding (kbd "; g h")) 'my-browser-hacker-search)))))
 
 (ert-deftest my-visual-search-uses-selected-filename ()
   (save-window-excursion

@@ -1,4 +1,4 @@
-personal_ws-1.1 en 359
+personal_ws-1.1 en 363
 acodec
 adoc
 aider
@@ -105,6 +105,7 @@ facebookmail
 fasd
 fastdef
 favourite
+featurep
 ffip
 ffmpeg
 filetype
@@ -245,8 +246,10 @@ proc
 profiler
 prog
 programmically
+pulseaudio
 pycache
 pyim
+qrencode
 quickstart
 rakefile
 rbxlx
@@ -267,6 +270,7 @@ ripgrep
 rjsx
 rmvb
 roblox
+rss
 runtime
 rxml
 salesforce

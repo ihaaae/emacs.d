@@ -135,19 +135,21 @@
 
   ;; Optional applications.
   (require-init 'init-dictionary t)
-  (require-init 'init-emms t)
-  (require-init 'init-browser t)
-  (require-init 'init-contacts t)
-  (require-init 'init-gnus t)
-  (when (and (featurep 'init-gnus) (featurep 'init-browser)) (require-init 'init-rss t))
-  (require-init 'init-pdf t)
   (require-init 'init-pomodoro t)
   (require-init 'init-epub t)
-  (require-init 'init-httpd t)
-  (require-init 'init-calendar t)
-  (require-init 'init-pulseaudio-control t)
-  (require-init 'init-qrencode t)
-  (require-init 'init-chirp t)
+
+  ;; Uncomment a line and restart to enable the application.
+  ;; (require-init 'init-emms t)
+  ;; (require-init 'init-browser t)
+  ;; (require-init 'init-contacts t)
+  ;; (require-init 'init-gnus t)
+  ;; (when (and (featurep 'init-gnus) (featurep 'init-browser)) (require-init 'init-rss t))
+  ;; (require-init 'init-pdf t)
+  ;; (require-init 'init-httpd t)
+  ;; (require-init 'init-calendar t)
+  ;; (require-init 'init-pulseaudio-control t)
+  ;; (require-init 'init-qrencode t)
+  ;; (require-init 'init-chirp t)
 
   ;; Build the shared menu from the enabled modules.
   (require-init 'init-hydra)
