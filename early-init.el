@@ -44,6 +44,11 @@
 
 (setq inhibit-startup-message t)
 
+;; Keep the same modifiers as the NS port.
+(when (featurep 'mac)
+  (setq mac-command-modifier 'super
+        mac-option-modifier 'meta))
+
 ;; no menu bar, toolbar, scroll bar
 (setq default-frame-alist
       '((menu-bar-lines . 0)

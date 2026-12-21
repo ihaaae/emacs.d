@@ -16,6 +16,32 @@
 (autoload 'buf-move-up "buffer-move" "move buffer" t)
 (autoload 'buf-move-down "buffer-move" "move buffer" t)
 
+(defvar my-mac-font-size 16
+  "Font size in points for a Mac display with a 1080-point short edge.")
+
+(defun my-mac-adjust-frame-font (frame)
+  "Scale FRAME's font using its monitor's logical size, not Retina pixels."
+  (when (and (eq (window-system frame) 'mac) (not (frame-parent frame))
+             (not (frame-parameter frame 'tooltip)))
+    (when-let* ((geometry (frame-monitor-attribute 'geometry frame)))
+      (let* ((short-edge (min (nth 2 geometry) (nth 3 geometry)))
+             (height (* 10 (max 12 (round (* my-mac-font-size short-edge) 1080)))))
+        (unless (equal height (frame-parameter frame 'my-mac-font-height))
+          (let ((frame-inhibit-implied-resize t))
+            (set-face-attribute 'default frame :height height))
+          (set-frame-parameter frame 'my-mac-font-height height))))))
+
+(defun my-mac-adjust-frame-fonts ()
+  "Update Mac frames after a display change without a frame move."
+  (mapc #'my-mac-adjust-frame-font (frame-list)))
+
+(when (featurep 'mac)
+  (add-hook 'after-make-frame-functions #'my-mac-adjust-frame-font)
+  (add-hook 'move-frame-functions #'my-mac-adjust-frame-font)
+  ;; Mac Port does not always report resolution changes to Emacs.
+  (run-with-idle-timer 1 t #'my-mac-adjust-frame-fonts)
+  (my-mac-adjust-frame-fonts))
+
 ;; Navigate window layouts with "C-c <left>" and "C-c <right>"
 (my-run-with-idle-timer 2 #'winner-mode)
 

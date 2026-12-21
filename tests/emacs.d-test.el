@@ -93,4 +93,7 @@
       (my-spell-check-buffer)
       (should (equal checked-mode "normal")))))
 
+(load (expand-file-name "mac-clipboard-test" (file-name-directory load-file-name)))
+(load (expand-file-name "mac-keys-test" (file-name-directory load-file-name)))
+
 (ert-run-tests-batch-and-exit)

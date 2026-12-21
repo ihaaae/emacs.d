@@ -96,6 +96,8 @@
   (require-init 'init-evil)
   (require-init 'init-leader)
   (require-init 'init-undo)
+  (when (featurep 'mac)
+    (require-init 'init-macos))
   (require-init 'init-linum-mode)
   (require-init 'init-keyfreq t)
   (require-init 'init-defaults t)

@@ -49,6 +49,11 @@ In modal editing, the same key does different things depending on the current mo
 
 Most source and text files open in Normal state. Dired, Help, and Shell start in Emacs state so their usual keys work. Press =C-z= to switch between Evil and standard Emacs key bindings in the current buffer.
 
+*** Optional Mac Port editing keys
+In a graphical Emacs Mac Port frame, run =M-x my-mac-keys-mode= to toggle Mac editing keys. To enable them at startup, add =(when (featurep 'mac) (my-mac-keys-mode 1))= to =~/.custom.el=. Command must send Super and Option must send Meta.
+
+In editable text and programming buffers, use Command or Option with the arrow keys to move, and hold Shift to select. Shift-arrow, dragging, and Command-A start a Visual selection in Normal state. In Insert or Emacs state, typing replaces the selection. A region started with =C-SPC= keeps its usual behavior. Use Command-C/X/V for the system clipboard and Command-Z or Shift-Command-Z to undo or redo. Local bindings such as Org's Shift-arrow keys take priority.
+
 *** Leader keys and Hydra menus
 A leader key is a shared prefix for a group of commands. In Normal and Visual states, you can start a key sequence with =,=, =SPC=, or =;=. For example, press =, r r= to browse recent files or =, b b= to return to the previous buffer.
 
