@@ -42,6 +42,9 @@
 (defconst my-lisp-dir (concat my-emacs-d "lisp")
   "Directory of personal configuration.")
 
+(dolist (dir '("core" "modules"))
+  (add-to-list 'load-path (expand-file-name dir my-lisp-dir)))
+
 ;; Light weight mode, fewer packages are used.
 (defconst my-lightweight-mode-p (bound-and-true-p startup-now)
   "Test if it's in light weight mode.")
@@ -55,7 +58,7 @@
   "Load PKG unless MAYBE-DISABLED and running in lightweight mode."
   (when (or (not maybe-disabled)
             (not my-lightweight-mode-p))
-    (load (expand-file-name (symbol-name pkg) my-lisp-dir) t t)))
+    (require pkg)))
 
 (defun my-add-subdirs-to-load-path (lisp-dir)
   "Add sub-directories under LISP-DIR into `load-path'."

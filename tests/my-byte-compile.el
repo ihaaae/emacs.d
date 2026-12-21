@@ -82,22 +82,15 @@
 (require 'company-ispell)
 (require 'ob-sagemath)
 
-(let ((files (find-lisp-find-files-internal
-              "."
-              (lambda (file dir)
-                (and (not (file-directory-p (expand-file-name file dir)))
-                     (string-match "\\.el$" file)
-                     (not (member file '(".dir-locals.el"
-                                         "package-quickstart.el"
-                                         "company-statistics-cache.el"
-                                         "custom-set-variables.el"
-                                         "init-misc.el"
-                                         "early-init.el")))))
-              (lambda (dir parent)
-                (member dir '("lisp"))))))
-  (dolist (file files)
-    ;; (message "file=%s" file)
-    (byte-compile-file file)))
+(when (featurep 'init-ai) (require 'gptel))
+
+(dolist (dir '("core" "modules"))
+  (dolist (file (directory-files (expand-file-name dir my-lisp-dir) t "\\`init-.*\\.el\\'"))
+    (let ((feature (intern (file-name-base file))))
+      (when (and (or (featurep feature) (eq feature 'init-ediff))
+                 (not (eq feature 'init-misc)))
+        (unless (byte-compile-file file)
+          (error "Failed to compile %s" file))))))
 
 (provide 'my-byte-compile)
 ;;; my-byte-compile.el ends here
