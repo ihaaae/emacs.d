@@ -82,5 +82,69 @@
       (my-ensure 'popup)
       (popup-tip def))))
 
+(defhydra my-hydra-search ()
+  "
+_b_ English => English
+_t_ English => Chinese
+_d_ dict.org
+_m_ Man
+"
+  ("b" my-dict-complete-definition)
+  ("t" my-dict-simple-definition)
+  ("d" my-lookup-dict-org)
+  ("m" my-lookup-doc-in-man)
+  ("q" nil))
+(global-set-key (kbd "C-c C-s") 'my-hydra-search/body)
+
+;; {{ use dictionary to find big word definition
+(defvar my-dict-org-head-level 2)
+(defun my-dict-format-bigword (word zipf)
+  "Format WORD and ZIPF."
+  (let* (rlt def)
+    (local-require 'stardict)
+    ;; 2 level org format
+    (condition-case nil
+        (progn
+          (setq def (my-dict-search-detail word my-dict-complete my-dict-complete-cache))
+          (setq def (replace-regexp-in-string "^-->.*" "" def))
+          (setq def (replace-regexp-in-string "[\n\r][\n\r]+" "" def))
+          (setq rlt (format "%s %s (%s)\n%s\n"
+                            (make-string my-dict-org-head-level ?*)
+                            word
+                            zipf
+                            def)))
+      (error nil))
+    rlt))
+
+(defun my-lookup-bigword-definition-in-buffer ()
+  "Look up big word definitions."
+  (interactive)
+  (local-require 'mybigword)
+  (let* ((mybigword-default-format-function 'my-dict-format-bigword))
+    (mybigword-show-big-words-from-current-buffer)))
+;; }}
+
+;; {{ dictionary setup
+(defun my-lookup-dict-org ()
+  "Look up word in dict.org."
+  (interactive)
+  (let* ((word (my-use-selected-string-or-ask "Input word for dict.org:")))
+    (when word
+      (dictionary-new-search (cons word dictionary-default-dictionary)))))
+;; }}
+
+(defconst my-dictionary-launcher-heads
+  '(("vv" mybigword-pronounce-word "Pronounce word" :column "Study")
+    ("W" my-lookup-bigword-definition-in-buffer "Big word list")
+    ("vi" mybigword-play-video-of-word-at-point "Play word's video")
+    ("im" mybigword-show-image-of-word "Image of word")
+    ("w" mybigword-big-words-in-current-window "Select big word")))
+
+(my-semicolon-leader-def
+  "w" 'mybigword-big-words-in-current-window
+  "db" 'my-dict-complete-definition ; details
+  "dt" 'my-dict-simple-definition ; summary
+  "dd" 'my-lookup-dict-org)
+
 (provide 'init-dictionary)
 ;;; init-dictionary.el ends here

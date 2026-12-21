@@ -91,9 +91,6 @@
 
 (my-add-auto-mode 'tcl-mode "Portfile\\'")
 
-;; epub
-(my-add-auto-mode 'nov-mode "\\.epub\\'")
-
 ;; {{ web/html
 (my-add-auto-mode 'web-mode
                   "\\.\\(cmp\\|app\\|page\\|component\\|wp\\|vue\\|tmpl\\|php\\|module\\|inc\\|hbs\\|tpl\\|[gj]sp\\|as[cp]x\\|mustache\\|djhtml\\|ftl\\|[rp]?html?\\|xul?\\|eex?\\|xml\\|jst\\|ejs\\|erb\\|rbxlx\\|plist\\|tsx\\)\\'")

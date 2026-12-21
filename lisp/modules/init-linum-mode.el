@@ -7,7 +7,6 @@
 ;; http://stackoverflow.com/questions/3875213/turning-on-linum-mode-when-in-python-c-mode
 (defvar my-linum-inhibit-modes
   '(eshell-mode
-    pdf-view-mode
     special-mode
     org-agenda-mode
     shell-mode
@@ -37,8 +36,7 @@
     vc-git-log-edit-mode
     log-edit-mode
     term-mode
-    speedbar-mode
-    calendar-mode)
+    speedbar-mode)
   "Major modes without line number.")
 
 (defun my-display-line-number ()

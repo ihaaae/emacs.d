@@ -82,5 +82,29 @@
 
 (my-semicolon-leader-def "gh" 'my-browser-hacker-search)
 
+(defun my-browse-file (file)
+  "Browse FILE using the configured browser."
+  (when (and file (file-exists-p file))
+    (browse-url-of-file file)))
+
+(defun my-browse-current-file ()
+  "Browse current file."
+  (interactive)
+  (my-browse-file buffer-file-name))
+
+(defun my-browse-current-file-as-html ()
+  "Browse current file as html."
+  (interactive)
+  (cond
+   ((or (not buffer-file-name)
+        (not (file-exists-p buffer-file-name))
+        (not (string-match "html?$" buffer-file-name)))
+    (let* ((file (make-temp-file "my-browse-file-" nil ".html")))
+      (my-write-to-file (format "<html><body>%s</body></html>" (buffer-string)) file)
+      (my-browse-file file)
+      (my-run-with-idle-timer 4 (lambda () (delete-file file)))))
+   (t
+    (my-browse-file buffer-file-name))))
+
 (provide 'init-browser)
 ;;; init-browser.el ends here

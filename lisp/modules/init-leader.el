@@ -212,11 +212,9 @@
   "nm" 'js2hl-add-namespace-to-thing-at-point
   "jp" 'my-print-json-path
 
-  ;; Shell buffers and web server restarts.
+  ;; Shell buffers.
   "em" 'shellcop-erase-buffer
-  "sf" 'shellcop-search-in-shell-buffer-of-other-window
-  "wrn" 'httpd-restart-now
-  "wrd" 'httpd-restart-at-default-directory)
+  "sf" 'shellcop-search-in-shell-buffer-of-other-window)
 
 ;;; Space: familiar sequences, paired keys and mnemonics
 
@@ -255,14 +253,10 @@
 (my-semicolon-leader-def
   ;; Single keys for visible targets.
   ";" 'ace-pinyin-jump-char-2
-  "w" 'mybigword-big-words-in-current-window
   "s" 'avy-goto-word-or-subword-1
   "a" 'avy-goto-char-timer
 
   ;; Dictionaries, man pages and web search.
-  "db" 'my-dict-complete-definition ; details
-  "dt" 'my-dict-simple-definition ; summary
-  "dd" 'my-lookup-dict-org
   "mm" 'my-lookup-doc-in-man)
 
 (provide 'init-leader)

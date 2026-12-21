@@ -136,6 +136,13 @@
   (require-init 'init-shackle t)
   (require-init 'init-dired t)
   (require-init 'init-pdf t)
+  (require-init 'init-pomodoro t)
+  (require-init 'init-epub t)
+  (require-init 'init-httpd t)
+  (require-init 'init-calendar t)
+  (require-init 'init-pulseaudio-control t)
+  (require-init 'init-qrencode t)
+  (require-init 'init-chirp t)
   (require-init 'init-misc t)
   (require-init 'init-hydra)
 

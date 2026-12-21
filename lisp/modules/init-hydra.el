@@ -26,16 +26,8 @@
     ("aa" my-srt-offset-subtitles-from-point "Adjust subtitle")
     ("tt" apheleia-format-buffer "Format code")
     ("q" nil "Quit" :color red)
-    ("vv" mybigword-pronounce-word "Pronounce word" :column "Study")
-    ("W" my-lookup-bigword-definition-in-buffer "Big word list")
-    ("vi" mybigword-play-video-of-word-at-point "Play word's video")
-    ("im" mybigword-show-image-of-word "Image of word")
-    ("w" mybigword-big-words-in-current-window "Select big word")
-    ("s1" (tmr 15 "Tiny task") "Pomodoro tiny task")
-    ("s2" (tmr 25 "Standard task") "Pomodoro task")
-    ("st" tmr-cancel "Pomodoro stop")
-    ("sp" tmr-toggle-pause "Pomodoro pause")
-    ("sb" (tmr 5 "Break") "Pomodoro break")
+    ,@(when (featurep 'init-dictionary) my-dictionary-launcher-heads)
+    ,@(when (featurep 'init-pomodoro) my-pomodoro-launcher-heads)
     ("T" my-toggle-typewriter "Typewriter on/off")
     ("V" twm/toggle-sound-style "Old typewriter")
     ("as" my-ascii-table "Ascii table")
@@ -386,31 +378,6 @@ Git:
   ("q" nil))
 (global-set-key (kbd "C-c C-g") 'my-hydra-git/body)
 ;; }}
-
-(defhydra my-hydra-ebook ()
-  "
-[_v_] Pronounce word
-[_;_] Jump to word
-[_w_] Display bigword in current window
-"
-  ("v" mybigword-pronounce-word)
-  (";" avy-goto-char-2)
-  ("w" mybigword-big-words-in-current-window)
-  ("q" nil))
-
-(defhydra my-hydra-search ()
-  "
-_b_ English => English
-_t_ English => Chinese
-_d_ dict.org
-_m_ Man
-"
-  ("b" my-dict-complete-definition)
-  ("t" my-dict-simple-definition)
-  ("d" my-lookup-dict-org)
-  ("m" my-lookup-doc-in-man)
-  ("q" nil))
-(global-set-key (kbd "C-c C-s") 'my-hydra-search/body)
 
 (defhydra my-hydra-describe (:color blue :hint nil)
   "

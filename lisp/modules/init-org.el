@@ -53,12 +53,6 @@
     (setq-local word-wrap t)))
 (add-hook 'org-mode-hook 'org-mode-hook-setup)
 
-(defvar my-pdf-view-from-history nil
-  "PDF view FROM history as a list of PDF path and page strings.")
-
-(defvar my-pdf-view-to-history nil
-  "PDF view TO history as a list of PDF path and page strings.")
-
 (with-eval-after-load 'org
   (my-ensure 'imenu) ; set up org imenu function
   ;; {{
@@ -100,37 +94,6 @@ ARG is ignored."
   ;; markdown export
   (my-ensure 'ox-md)
   (add-to-list 'org-export-backends 'md)
-
-  ;; {{ org pdf link
-  (defun my-org-docview-open-hack (orig-func &rest args)
-    (ignore orig-func)
-    (let ((link (car args)) path page pdf-from-page)
-      (string-match "\\(.*?\\)\\(?:::\\([0-9]+\\)\\)?$" link)
-      (setq path (match-string 1 link))
-      (setq page (and (match-beginning 2)
-                      (string-to-number (match-string 2 link))))
-
-      ;; record FROM
-      (my-focus-on-pdf-window-then-back
-       (lambda (pdf-file)
-         (when (and page (string= (file-name-base pdf-file) (file-name-base path)))
-           ;; select pdf-window
-           (when (and (memq major-mode '(doc-view-mode pdf-view-mode))
-                      (setq pdf-from-page
-                            (if (eq major-mode 'pdf-view-mode)
-                                (pdf-view-current-page)
-                              (doc-view-current-page)))
-                      (> (abs (- page pdf-from-page)) 2))
-             (my-push-if-uniq (format "%s:::%s" pdf-file pdf-from-page) my-pdf-view-from-history)))))
-      ;; open pdf file
-      (org-open-file path 1)
-      (when page
-        ;; record TO
-        (my-push-if-uniq (format "%s:::%s" path page) my-pdf-view-to-history)
-        ;; goto page
-        (my-pdf-view-goto-page page))))
-  (advice-add 'org-docview-open :around #'my-org-docview-open-hack)
-  ;; }}
 
   (defun my-org-publish-hack (orig-func &rest args)
     "Stop running `major-mode' hook when `org-publish'."

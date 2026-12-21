@@ -197,7 +197,6 @@ COUNT BEG END TYPE INCLUSIVE is used."
 ;; You may delete this setup to use Evil NORMAL state always.
 (defvar my-initial-evil-state-per-major-mode
   '((minibuffer-inactive-mode . emacs)
-    (calendar-mode . emacs)
     (special-mode . emacs)
     (Info-mode . emacs)
     (term-mode . emacs)
@@ -482,16 +481,6 @@ COUNT, BEG, END, TYPE is used.  If INCLUSIVE is t, the text object is inclusive.
    "te" 'js2-mode-toggle-element
    "tf" 'js2-mode-toggle-hide-functions))
 
-(with-eval-after-load 'org-mode
-  (general-create-definer my-org-leader-def
-    :prefix ";"
-    :non-normal-prefix "M-;"
-    :states '(normal motion visual)
-    :keymaps 'org-mode-map)
-
-  (my-org-leader-def
-   "f" 'my-navigate-in-pdf
-   "g" 'my-open-pdf-goto-page))
 ;; }}
 
 

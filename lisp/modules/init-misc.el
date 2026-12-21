@@ -85,15 +85,6 @@
   (push 'my-search-git-reflog-code ffip-diff-backends)
   (setq ffip-match-path-instead-of-filename t))
 
-;; {{ dictionary setup
-(defun my-lookup-dict-org ()
-  "Look up word in dict.org."
-  (interactive)
-  (let* ((word (my-use-selected-string-or-ask "Input word for dict.org:")))
-    (when word
-      (dictionary-new-search (cons word dictionary-default-dictionary)))))
-;; }}
-
 (defun my-lookup-doc-in-man ()
   "Read man by querying keyword at point."
   (interactive)
@@ -670,91 +661,12 @@ might be bad."
     (setq epa-pinentry-mode 'loopback)))
 ;; }}
 
-;; {{ use tmr for pomodoro
-(with-eval-after-load 'tmr
-  (when my-wsl-p
-    (remove-hook 'tmr-timer-finished-functions #'tmr-notification-notify))
-  ;; Show timer in the mode line
-  (tmr-mode-line-mode 1))
-;; }}
-
-;; {{ epub setup
-(defun my-nov-mode-hook-setup ()
-  "Set up of `nov-mode'."
-  (local-set-key (kbd "d")
-                 (lambda ()
-                   (interactive)
-                   ;; go to end of word to workaround `nov-mode' bug
-                   (forward-word)
-                   (forward-char -1)
-                   (my-dict-complete-definition)))
-  (local-set-key (kbd ";") #'my-hydra-ebook/body)
-  (local-set-key (kbd "w") #'mybigword-big-words-in-current-window))
-(add-hook 'nov-mode-hook #'my-nov-mode-hook-setup)
-
-(with-eval-after-load 'nov
-  (defun my-nov-content-unique-identifier (orig-fun content)
-    "Work around broken EPUB unique-identifier metadata."
-    (condition-case err
-        ;; First, let nov.el handle normal EPUBs normally.
-        (funcall orig-fun content)
-
-      ;; Only handle the specific broken unique-identifier error.
-      (error
-       (cond
-        ((string-match-p
-          "\\`Unique identifier not found by its name:"
-          (error-message-string err))
-         (let* ((node (car
-                       (esxml-query-all
-                        "package>metadata>identifier"
-                        content)))
-                (id (and node
-                         (car (dom-children node)))))
-
-           (cond
-            (id
-             (message "nov: broken unique-identifier, using fallback: %s" id)
-             (intern id))
-            (t
-             (setq id (concat "nov-fallback-" (md5 (or (buffer-file-name) "unknown"))))
-             (message "use %s as fallback id for `nov-mode'." id)
-             (intern id)))))
-        (t
-         (error-message-string err))))))
-  (advice-add 'nov-content-unique-identifier :around #'my-nov-content-unique-identifier))
-;; }}
-
 ;; {{ wgrep setup
 (with-eval-after-load 'wgrep
   ;; save the change after wgrep finishes the job
   (setq wgrep-auto-save-buffer t)
   (setq wgrep-too-many-file-length 2024))
 ;; }}
-
-(defun my-browse-file (file)
-  "Browse FILE using the configured browser."
-  (when (and file (file-exists-p file))
-    (browse-url-of-file file)))
-
-(defun my-browse-current-file ()
-  "Browse current file."
-  (interactive)
-  (my-browse-file buffer-file-name))
-
-(defun my-browse-current-file-as-html ()
-  "Browse current file as html."
-  (interactive)
-  (cond
-   ((or (not buffer-file-name)
-        (not (file-exists-p buffer-file-name))
-        (not (string-match "html?$" buffer-file-name)))
-    (let* ((file (make-temp-file "my-browse-file-" nil ".html")))
-      (my-write-to-file (format "<html><body>%s</body></html>" (buffer-string)) file)
-      (my-browse-file file)
-      (my-run-with-idle-timer 4 (lambda () (delete-file file)))))
-   (t
-    (my-browse-file buffer-file-name))))
 
 ;; {{ which-key-mode
 (defvar my-show-which-key-when-press-C-h nil)
@@ -803,40 +715,6 @@ might be bad."
   (setq eldoc-echo-area-use-multiline-p t))
 ;;}}
 
-;; {{ use dictionary to find big word definition
-(defvar my-dict-org-head-level 2)
-(defun my-dict-format-bigword (word zipf)
-  "Format WORD and ZIPF."
-  (let* (rlt def)
-    (local-require 'stardict)
-    ;; 2 level org format
-    (condition-case nil
-        (progn
-          (setq def (my-dict-search-detail word my-dict-complete my-dict-complete-cache))
-          (setq def (replace-regexp-in-string "^-->.*" "" def))
-          (setq def (replace-regexp-in-string "[\n\r][\n\r]+" "" def))
-          (setq rlt (format "%s %s (%s)\n%s\n"
-                            (make-string my-dict-org-head-level ?*)
-                            word
-                            zipf
-                            def)))
-      (error nil))
-    rlt))
-
-(defun my-lookup-bigword-definition-in-buffer ()
-  "Look up big word definitions."
-  (interactive)
-  (local-require 'mybigword)
-  (let* ((mybigword-default-format-function 'my-dict-format-bigword))
-    (mybigword-show-big-words-from-current-buffer)))
-;; }}
-
-;; ;; {{ use pdf-tools to view pdf
-;; (when (and (display-graphic-p) my-linux-p)
-;;   (pdf-loader-install))
-;; ;; }}
-
-
 ;; {{ markdown
 (defun my-markdown-mode-hook-setup ()
   "Set up markdown."
@@ -854,77 +732,6 @@ might be bad."
   ;; don't wrap lines because there is table in `markdown-mode'
   (setq truncate-lines t))
 (add-hook 'markdown-mode-hook #'my-markdown-mode-hook-setup)
-;; }}
-
-;; {{ pdf
-(defun my-open-pdf-from-history ()
-  "Open pdf and go to page from history."
-  (interactive)
-  (let* ((link (completing-read "Open pdf:::page: " my-pdf-view-from-history)))
-    (unless (string-empty-p link)
-      (let* ((items (split-string link ":::"))
-             (pdf-page (string-to-number (nth 1 items))))
-        (my-ensure 'org)
-        (my-focus-on-pdf-window-then-back
-         (lambda (pdf-file)
-           (my-pdf-view-goto-page pdf-page)))))))
-
-(defun my-open-pdf-scroll-or-next-page (&optional n)
-  "Open pdf, scroll or go to next N page."
-  (interactive "p")
-  (my-focus-on-pdf-window-then-back
-   (lambda (pdf-file)
-     (ignore pdf-file)
-     (pdf-view-scroll-up-or-next-page n))))
-
-(defun my-open-pdf-scroll-or-previous-page (&optional n)
-  "Open pdf, scroll or go to previous N page."
-  (interactive "p")
-  (my-focus-on-pdf-window-then-back
-   (lambda (pdf-file)
-     (ignore pdf-file)
-     (pdf-view-scroll-down-or-previous-page n))))
-
-(defun my-open-pdf-next-page (&optional n)
-  "Open pdf, go to next N page."
-  (interactive "p")
-  (my-focus-on-pdf-window-then-back
-   (lambda (pdf-file)
-     (ignore pdf-file)
-     (pdf-view-next-page n))))
-
-(defun my-open-pdf-previous-page (&optional n)
-  "Open pdf, go to previous N page."
-  (interactive "p")
-  (my-focus-on-pdf-window-then-back
-   (lambda (pdf-file)
-     (ignore pdf-file)
-     (pdf-view-previous-page n))))
-
-(defun my-open-pdf-goto-page (&optional n)
-  "Open pdf and go to page N.
-Org node property PDF_PAGE_OFFSET is used to calculate physical page number."
-  (interactive "p")
-  (let* ((page-offset (org-entry-get (point) "PDF_PAGE_OFFSET")))
-    (setq page-offset (if page-offset (string-to-number page-offset) 0))
-    (unless n (setq n 1))
-    (setq n (+ n page-offset))
-    (my-focus-on-pdf-window-then-back
-     (lambda (pdf-file)
-       (ignore pdf-file)
-       (pdf-view-goto-page n)))))
-
-(defun my-navigate-in-pdf ()
-  "Navigate in PDF."
-  (interactive)
-  (my-setup-extra-keymap '(("k" my-open-pdf-scroll-or-previous-page)
-                           ("j" my-open-pdf-scroll-or-next-page)
-                           ("p" my-open-pdf-previous-page)
-                           ("n" my-open-pdf-next-page)
-                           ("g" (my-open-pdf-goto-page (read-number "Page number: " 1)))
-                           ("f" my-open-pdf-from-history))
-                         "PDF: [k]up [j]down [p]revious-page [n]ext-page [g]oto [f]rom-history [q]uit"
-                         nil))
 ;; }}
 
 ;; {{ count words
@@ -996,40 +803,6 @@ It's also controlled by `my-lazy-before-save-timer'."
   (setq yaml-imenu-generic-expression
         '((nil  "^\\(:?[0-9a-zA-Z_-]+\\):" 1)
           (nil  "^ *\\([A-Z][0-9A-Z_-]+\\):" 1))))
-
-;; {{ calendar setup
-(with-eval-after-load 'calendar
-  ;; show holiday marker in calendar
-  (setq calendar-mark-holidays-flag t)
-                                        ; show current month's holiday in different window
-  (setq calendar-view-holidays-initially-flag t))
-
-(defvar holiday-nsw-holidays
-  (mapcar #'purecopy
-          '((holiday-fixed 1 1 "NSW: New Year's Day")
-            (holiday-fixed 1 26 "NSW: Australia Day")
-            (holiday-fixed 4 25 "NSW: ANZAC Day")
-            (holiday-float 5 1 2 "NSW: King's Birthday")
-            (holiday-float 9 1 1 "NSW: Labour Day")
-            (holiday-fixed 12 25 "NSW: Christmas Day")
-            (holiday-fixed 12 26 "NSW: Boxing Day")))
-  "NSW public holidays.")
-
-(defun my-china-calendar (&optional arg)
-  "Open Chinese Lunar calendar with ARG."
-  (interactive "P")
-  (unless (featurep 'cal-china-x) (local-require 'cal-china-x))
-  (let* ((cal-china-x-important-holidays cal-china-x-chinese-holidays)
-         (cal-china-x-general-holidays '((holiday-lunar 1 15 "元宵节")
-                                         (holiday-fixed 6 1 "儿童节")
-                                         (holiday-lunar 7 7 "七夕节")
-                                         (holiday-lunar 9 9 "重阳节")
-                                         (holiday-lunar 12 8 "腊八节")))
-         (calendar-holidays (append holiday-local-holidays
-                                    cal-china-x-important-holidays
-                                    cal-china-x-general-holidays)))
-    (calendar arg)))
-;; }}
 
 (defun my-srt-play-video-at-point ()
   "In srt file, play video from current time stamp.
@@ -1333,25 +1106,6 @@ If it's on, disable it and restore single window."
 ;; }}
 
 (electric-pair-mode 1)
-
-;; {{ simple-httpd setup
-;; per project setup may be better
-;; (setq httpd-root "/var/www")
-(setq httpd-port 4444)
-(defun httpd-restart-now ()
-  "Restart http server."
-  (interactive)
-  (httpd-stop)
-  (httpd-start)
-  (message "http://localhost:%d/ at %s restarted"
-           httpd-port httpd-root))
-
-(defun httpd-restart-at-default-directory ()
-  "Restart http server at default directory."
-  (interactive)
-  (setq httpd-root default-directory)
-  (httpd-restart-now))
-;; }}
 
 ;; {{ web
 (defun my-web-mode-hook-setup ()

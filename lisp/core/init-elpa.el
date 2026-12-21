@@ -276,7 +276,6 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'company-prescient)
 (require-package 'pyvenv)
 (require-package 'legalese)
-(require-package 'simple-httpd)
 ;; (require-package 'git-gutter) ; use my patched version
 (require-package 'neotree)
 (require-package 'web-mode)
@@ -299,11 +298,8 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 ;; {{ @see https://pawelbx.github.io/emacs-theme-gallery/
 (require-package 'color-theme)
 (require-package 'vimrc-mode)
-(require-package 'nov) ; read epub
 (require-package 'rust-mode)
 (require-package 'typescript-mode)
-;; run "M-x pdf-tool-install" at debian and open pdf in GUI Emacs
-(require-package 'pdf-tools)
 (require-package 'posframe)
 (require-package 'rimel)
 (require-package 'esup)
@@ -325,12 +321,10 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'highlight-symbol)
 (require-package 'wc-mode)
 (require-package 'helpful)
-(require-package 'qrencode)
 (require-package 'ws-butler)
 (require-package 'sage-shell-mode)
 (require-package 'graphql-mode)
 (require-package 'ob-sagemath)
-(require-package 'pulseaudio-control)
 (require-package 'vterm)
 (require-package 'dockerfile-mode)
 (require-package 'gptel)
@@ -343,11 +337,9 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'embark)
 (require-package 'embark-consult)
 (require-package 'glsl-mode)
-(require-package 'tmr)
 (require-package 'package-lint) ; for package developer only
 (require-package 'ast-grep)
 (require-package 'macher)
-(require-package 'chirp) ; x.com client
 
 ;; magit sometime use packages which not released yet
 ;; so we place it at the end to make sure other packages are installed first
