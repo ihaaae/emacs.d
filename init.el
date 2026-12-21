@@ -123,7 +123,6 @@
 
   ;; use evil mode (vi key binding)
   (require-init 'init-evil) ; init-evil dependent on init-clipboard
-  (require-init 'init-hydra) ; hotkey is required everywhere
   (require-init 'init-company)
   (require-init 'init-completing-read)
 
@@ -136,6 +135,7 @@
   (require-init 'init-dired t)
   (require-init 'init-pdf t)
   (require-init 'init-misc t)
+  (require-init 'init-hydra)
 
   ;; ediff configuration should be last so it can override
   ;; the key bindings in previous configuration

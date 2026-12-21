@@ -38,7 +38,7 @@ else
     -l "$HOME/.emacs.d/early-init.el" \
     -l "$HOME/.emacs.d/init.el" \
     $EXTRA_ARGS \
-    --eval "(progn (require 'server) (unless (server-running-p) (server-start)) (require 'org) (require 'emms))"
+    --eval "(progn (require 'server) (unless (server-running-p) (server-start)) (require 'org) (when (featurep 'init-emms) (require 'emms)))"
 
   # macOS notification
   if [ "$OS" = "Darwin" ]; then

@@ -271,22 +271,6 @@ In each rule, 1st item is default directory, 2nd item is the shell command.")
       (my-copy-yank-str msg))))
 ;; }}
 
-;; {{ music
-(defun mpc-which-song ()
-  "Copy mpc song's name."
-  (interactive)
-  (let* ((msg (car (my-nonempty-lines (shell-command-to-string "mpc")))))
-    (message msg)
-    (my-copy-yank-str msg)))
-
-(defun mpc-next-prev-song (&optional previous)
-  "Select PREVIOUS song if it's not nil; or else select next song."
-  (interactive)
-  (message (car (my-nonempty-lines (shell-command-to-string
-                                    (concat "mpc "
-                                            (if previous "prev" "next")))))))
-;; }}
-
 ;; ANSI-escape coloring in compilation-mode
 ;; {{ http://stackoverflow.com/questions/13397737/ansi-coloring-in-compilation-mode
 (ignore-errors

@@ -281,7 +281,6 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 (require-package 'simple-httpd)
 ;; (require-package 'git-gutter) ; use my patched version
 (require-package 'neotree)
-(require-package 'hydra)
 (require-package 'web-mode)
 (require-package 'iedit)
 (require-package 'undo-tree)
@@ -390,7 +389,6 @@ If NO-REFRESH is nil, `package-refresh-contents' is called."
 ;; }}
 
 ;; {{ trivial packages which has extra dependency
-(require-package 'emms)
 (when (or my-linux-p my-wsl-p)
   ;; extra linux cli tools are required
   (require-package 'jupyter))

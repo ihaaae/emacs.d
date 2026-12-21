@@ -4,88 +4,53 @@
 
 ;;; Code:
 
+(require-package 'hydra)
+(require 'hydra)
+
+;; Build the menu after loading the modules, including when running compiled Lisp.
+(eval
+ `(defhydra my-hydra-launcher (:color blue)
+    ("ss" wg-create-workgroup "Save workgroup" :column "Misc")
+    ("ll" wg-open-workgroup "Load workgroup")
+    ("B" my-bookmark-set "New bookmark")
+    ("m" my-bookmark-goto "Goto bookmark")
+    ,@(when (featurep 'init-gnus) '(("bb" dianyou-switch-gnus-buffer "Switch Gnus buffer")))
+    ("e" shellcop-erase-buffer "Erase buffer")
+    ("r" shellcop-reset-with-new-command "Erase this buffer")
+    ("f" my-recentf "Recent file")
+    ("d" my-recent-directory "Recent directory")
+    ("z" shellcop-jump-around "Jump around (z.sh)")
+    ("bh" my-insert-bash-history "Bash history")
+    ("hh" my-random-favorite-color-theme "Favorite theme")
+    ("ka" my-kill-all-but-current-buffer "Kill other buffers")
+    ("ca" org-capture "Call org-capture")
+    ("ii" imenu "Imenu")
+    ("id" my-insert-date "Insert date string")
+    ("aa" my-srt-offset-subtitles-from-point "Adjust subtitle")
+    ("tt" apheleia-format-buffer "Format code")
+    ("q" nil "Quit" :color red)
+    ("vv" mybigword-pronounce-word "Pronounce word" :column "Study")
+    ("W" my-lookup-bigword-definition-in-buffer "Big word list")
+    ("vi" mybigword-play-video-of-word-at-point "Play word's video")
+    ("im" mybigword-show-image-of-word "Image of word")
+    ("w" mybigword-big-words-in-current-window "Select big word")
+    ("s1" (tmr 15 "Tiny task") "Pomodoro tiny task")
+    ("s2" (tmr 25 "Standard task") "Pomodoro task")
+    ("st" tmr-cancel "Pomodoro stop")
+    ("sp" tmr-toggle-pause "Pomodoro pause")
+    ("sb" (tmr 5 "Break") "Pomodoro break")
+    ("T" my-toggle-typewriter "Typewriter on/off")
+    ("V" twm/toggle-sound-style "Old typewriter")
+    ("as" my-ascii-table "Ascii table")
+    ,@(when (featurep 'init-emms) my-emms-launcher-heads)
+    ("ac" aya-create "Create" :column "Auto Yasnippet")
+    ("ae" my-aya-expand "Expand (C-])")
+    ("ah" my-aya-expand-from-history "Expand from history")
+    ("ad" aya-delete-from-history "Delete from history"))
+ t)
+
 ;; color could: red, blue, amaranth, pink, teal
 
-;; use similar key bindings as init-leader.el
-(defhydra my-hydra-launcher (:color blue)
-  "
-^Misc^                    ^Study^                    ^Emms^         ^Auto Yasnippet^
-----------------------------------------------------------------------------------------------
-[_ss_] Save workgroup     [_vv_] Pronounce word      [_R_] Random   [_ac_] Create
-[_ll_] Load workgroup     [_W_] Big word list        [_n_] Next     [_ae_] Expand (C-])
-[_B_] New bookmark        [_vi_] Play word's video   [_p_] Previous [_ah_] Expand from history
-[_m_] Goto bookmark       [_im_] Image of word       [_P_] Pause    [_ad_] Delete from history
-[_bb_] Switch Gnus buffer [_w_] Select big word      [_S_] Stop
-[_e_] Erase buffer        [_s1_] Pomodoro tiny task  [_O_] Open
-[_r_] Erase this buffer   [_s2_] Pomodoro task       [_L_] Playlist
-[_f_] Recent file         [_st_] Pomodoro stop       [_K_] Search
-[_d_] Recent directory    [_sp_] Pomodoro pause      [_F_] Filter
-[_z_] Jump around (z.sh)  [_sb_] Pomodoro break      [_E_] Replay
-[_bh_] Bash history       [_T_] Typewriter on/off
-[_hh_] Favorite theme     [_V_] Old typewriter
-[_ka_] Kill other buffers [_as_] Ascii table
-[_ca_] Call `org-capture'
-[_ii_] Imenu
-[_id_] Insert date string
-[_aa_] Adjust subtitle
-[_tt_] Format code
-[_q_] Quit
-"
-  ("ac" aya-create)
-  ("ae" my-aya-expand)
-  ("ah" my-aya-expand-from-history)
-  ("ad" aya-delete-from-history)
-  ("aa" my-srt-offset-subtitles-from-point)
-  ("tt" apheleia-format-buffer)
-  ("B" my-bookmark-set)
-  ("m" my-bookmark-goto)
-  ("f" my-recentf)
-  ("d" my-recent-directory)
-  ("bh" my-insert-bash-history)
-  ("hh" my-random-favorite-color-theme)
-  ("ii" imenu)
-  ("ka" my-kill-all-but-current-buffer)
-  ("id" my-insert-date)
-  ("ca" org-capture)
-  ("as" my-ascii-table)
-  ("ss" wg-create-workgroup)
-  ("ll" wg-open-workgroup)
-  ("e" shellcop-erase-buffer)
-  ("r" shellcop-reset-with-new-command)
-  ("z" shellcop-jump-around)
-  ("T" my-toggle-typewriter)
-  ("V" twm/toggle-sound-style)
-
-  ;; {{ pomodoro
-  ("s1" (tmr 15 "Tiny task"))
-  ("s2" (tmr 25 "Standard task"))
-  ("sb" (tmr 5 "Break"))
-  ("st" tmr-cancel)
-  ("sp" tmr-toggle-pause)
-  ;; }}
-
-  ;; {{emms
-  ("R" (progn (emms-shuffle) (emms-random)))
-  ("F" my-emms-playlist-filter)
-  ("K" my-emms-playlist-random-track)
-  ("E" (emms-seek-to 0))
-  ("p" emms-previous)
-  ("P" emms-pause)
-  ("S" emms-stop)
-  ("O" emms-play-playlist)
-  ("n" emms-next)
-  ("L" emms-playlist-mode-go)
-  ;; }}
-
-  ("vv" mybigword-pronounce-word)
-  ("w" mybigword-big-words-in-current-window)
-  ("im" mybigword-show-image-of-word)
-  ("W" my-lookup-bigword-definition-in-buffer)
-  ("vi" mybigword-play-video-of-word-at-point)
-  ("bb" dianyou-switch-gnus-buffer)
-  ("q" nil :color red))
-
-;; Because in message-mode/article-mode we've already use `y' as hotkey
 (global-set-key (kbd "C-c C-y") 'my-hydra-launcher/body)
 (defun org-mode-hook-hydra-setup ()
   "Set up hydra for org file."

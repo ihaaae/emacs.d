@@ -4,6 +4,8 @@
 
 ;;; Code:
 
+(require-package 'emms)
+
 (defun my-emms-track-description (track)
   "Description of TRACK."
   (let ((desc (emms-track-simple-description track))
@@ -232,6 +234,94 @@ If INPUT-P is t, `my-emms-playlist-random-track-keyword' is input by user."
   (unless no-shuffle-p
     (emms-shuffle))
   (emms-next))
+
+;; {{ music
+(defun mpc-which-song ()
+  "Copy mpc song's name."
+  (interactive)
+  (let* ((msg (car (my-nonempty-lines (shell-command-to-string "mpc")))))
+    (message msg)
+    (my-copy-yank-str msg)))
+
+(defun mpc-next-prev-song (&optional previous)
+  "Select PREVIOUS song if it's not nil; or else select next song."
+  (interactive)
+  (message (car (my-nonempty-lines (shell-command-to-string
+                                    (concat "mpc "
+                                            (if previous "prev" "next")))))))
+;; }}
+
+(defun my-extended-regexp (str)
+  "Build regex compatible with pinyin from STR."
+  (let* ((len (length str))
+         bn)
+    (cond
+     ;; do nothing
+     ((<= (length str) 1))
+
+     ;; If the first character of input is ":" or ";",
+     ;; remaining input is converted into Chinese pinyin regex.
+     ((or (and (string-match "[:\|;]" (substring str 0 1))
+               (setq str (substring str 1 len)))
+          ;; If current buffer matches certain pattern
+          (and (setq bn (buffer-name))
+               (or (member bn '("*Org Agenda*"))
+                   (string-match ".*EMMS Playlist\\|\\.org$" bn))))
+      (my-ensure 'pinyinlib)
+      (setq str (pinyinlib-build-regexp-string str)))
+
+     ;; If the first character of input is "/",
+     ;; remaining input is converted to pattern to search camel case word
+     ;; For example, input "/ic" match "isController" or "isCollapsed"
+     ((string= (substring str 0 1) "/")
+      (let* ((rlt "")
+             (i 0)
+             (subs (substring str 1 len))
+             c)
+        (when (> len 2)
+          (setq subs (upcase subs))
+          (while (< i (length subs))
+            (setq c (elt subs i))
+            (setq rlt (concat rlt (cond
+                                   ((not (or (and (>= c ?a) (<= c ?z))
+                                             (and (>= c ?A) (<= c ?Z))))
+                                    (format "%c" c))
+                                   (t
+                                    (concat (if (= i 0) (format "[%c%c]" (+ c 32) c)
+                                              (format "%c" c))
+                                            "[a-z]+")))))
+            (setq i (1+ i))))
+        (setq str rlt))))
+    str))
+
+(defun my-lisp-find-file-or-directory (root regexp &optional prefer-directory-p)
+  "Find files or directories in ROOT whose names match REGEXP.
+If PREFER-DIRECTORY-P is t, return directory; or else, returns file.
+This function is written in pure Lisp and slow."
+  (my-ensure 'find-lisp)
+  (find-lisp-find-files-internal
+   root
+   (lambda (file dir)
+     (let* ((directory-p (file-directory-p (expand-file-name file dir)))
+            (rlt (and (if prefer-directory-p directory-p (not directory-p))
+                      (not (or (string= file ".") (string= file "..")))
+                      (string-match regexp file))))
+       rlt))
+   'find-lisp-default-directory-predicate))
+
+(add-to-list 'my-linum-inhibit-modes 'emms-playlist-mode)
+
+(defconst my-emms-launcher-heads
+  '(("R" (progn (emms-shuffle) (emms-random)) "Random" :column "Emms")
+    ("n" emms-next "Next")
+    ("p" emms-previous "Previous")
+    ("P" emms-pause "Pause")
+    ("S" emms-stop "Stop")
+    ("O" emms-play-playlist "Open")
+    ("L" emms-playlist-mode-go "Playlist")
+    ("K" my-emms-playlist-random-track "Search")
+    ("F" my-emms-playlist-filter "Filter")
+    ("E" (emms-seek-to 0) "Replay")))
 
 (provide 'init-emms)
 ;;; init-emms.el ends here
