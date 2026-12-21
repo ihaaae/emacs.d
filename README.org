@@ -115,7 +115,8 @@ The repository normally lives in =~/.emacs.d/=. It contains the configuration an
 |---------------------------+---------------------------------------------------------------|
 | =early-init.el=           | Sets up the initial frame and startup environment.             |
 | =init.el=                 | Selects and loads the configuration modules.                   |
-| =lisp/=                   | Contains the modules that define this setup’s behavior.        |
+| =lisp/core/=              | Sets up packages, the environment, defaults and utilities.     |
+| =lisp/modules/=           | Groups commands, dependencies and bindings by feature.         |
 | =site-lisp/=              | Contains libraries distributed with the repository.            |
 | =elpa/=                   | Holds packages installed locally by the Emacs package manager. |
 | =snippets/= and =misc/=   | Supply templates and resources such as word lists.            |
@@ -124,35 +125,40 @@ The repository normally lives in =~/.emacs.d/=. It contains the configuration an
 | =~/.custom.el=            | Holds your own hand-written settings, rules, and commands.     |
 
 *** Startup and initialization
-Emacs reads =early-init.el= before the main configuration. =init.el= then reads saved Customize settings, prepares shared utilities and packages, and loads modules from =lisp/=. Order matters where one module uses another. For example, =init-evil.el= defines the leader prefixes and their Evil states before it loads the shared bindings from =init-leader.el=.
+Emacs reads =early-init.el= first. [[file:init.el][init.el]] reads saved Customize settings and loads the modules in order. After Evil starts, =init-leader.el= defines shared prefixes. Each feature can then bind its own commands. Finally, =init-hydra.el= builds the launcher from the modules that loaded. Lightweight startup skips calls marked with a second argument of =t= and loads Ediff last.
+
+To disable music playback, comment out =(require-init 'init-emms t)= under “Optional applications” in =init.el= and restart Emacs. Restore the line and restart to enable it again. Disabling a module leaves installed packages and personal data intact. The feed reader (=init-rss=) needs both Gnus and the browser. Disabling either also disables the feed reader. Keep shared editing modules enabled because other modules use them.
 
 During normal startup, Emacs schedules =~/.custom.el= to load once it becomes idle. By then, the configuration modules have already read some settings. Other settings may take effect later, when you first use a library or run a command.
 
 *** Packages and external dependencies
-A feature can draw on Emacs itself, a package installed in =elpa/=, a library bundled in =site-lisp/=, or a program installed on your system. =lisp/init-elpa.el= specifies which packages to install. Bundled libraries travel with the repository, so updating packages through Emacs leaves those copies alone.
+[[file:lisp/core/init-elpa.el][init-elpa.el]] configures package archives and installs shared dependencies. Each feature calls =require-package= for its own dependencies and declares its own autoloads. Packages in =elpa/= can depend on one another. For example, the =jupyter= package still needs =simple-httpd= when you disable the standalone HTTP server. Libraries in =site-lisp/= ship with the repository.
 
 This distinction matters when a command is available but needs another program to do its work. For example, the configuration includes commands for navigating a symbol index, but you need Ctags on your system to build one.
 
 *** Configuration modules
-These core modules in =lisp/= define behavior shared across major modes.
+Use this index for common changes. See [[file:init.el][init.el]] for the full startup order.
 
 | File                    | What it does                                                                           |
 |-------------------------+----------------------------------------------------------------------------------------|
-| [[file:lisp/init-utils.el][init-utils.el]]           | Provides shared functions for loading libraries, reading files, and running commands.  |
-| [[file:lisp/init-autoload.el][init-autoload.el]]        | Declares which libraries Emacs loads when you first call a function.                   |
-| [[file:lisp/init-chinese.el][init-chinese.el]]         | Configures the =rimel= input method and its interaction with Evil Insert state.        |
-| [[file:lisp/init-evil.el][init-evil.el]]            | Sets initial Evil states, defines text objects, and assigns leader prefixes to states. |
-| [[file:lisp/init-text-object.el][init-text-object.el]]     | Finds the boundaries of filenames, paths, and statements for Evil text objects.        |
-| [[file:lisp/init-leader.el][init-leader.el]]          | Binds commands to shared key sequences starting with =,=, =SPC=, or =;=.               |
-| [[file:lisp/init-hydra.el][init-hydra.el]]           | Defines Hydra menus and the keys that work while each menu is active.                  |
-| [[file:lisp/init-windows.el][init-windows.el]]         | Configures window layout history and commands for changing splits.                     |
-| [[file:lisp/init-misc.el][init-misc.el]]            | Defines =my-recentf= and configures Which-Key and Wgrep.                               |
-| [[file:lisp/init-essential.el][init-essential.el]]       | Stores search history and defines commands for searching Chinese text with Pinyin.     |
-| [[file:lisp/init-completing-read.el][init-completing-read.el]] | Configures how you filter, select, and export minibuffer candidates.                   |
-| [[file:lisp/init-company.el][init-company.el]]         | Configures completion at point as you type in a buffer.                                |
+| [[file:lisp/core/init-utils.el][init-utils.el]]           | Provides shared functions for loading libraries, reading files, and running commands.  |
+| [[file:lisp/core/init-environment.el][init-environment.el]]  | Configures the runtime environment. |
+| [[file:lisp/core/init-defaults.el][init-defaults.el]]        | Sets editor defaults for normal startup. |
+| [[file:lisp/modules/init-chinese.el][init-chinese.el]]         | Configures the =rimel= input method and its interaction with Evil Insert state.        |
+| [[file:lisp/modules/init-evil.el][init-evil.el]]            | Sets initial Evil states and defines text objects. |
+| [[file:lisp/modules/init-text-object.el][init-text-object.el]]     | Finds the boundaries of filenames, paths, and statements for Evil text objects.        |
+| [[file:lisp/modules/init-leader.el][init-leader.el]]          | Defines shared prefixes, their Evil states and Which-Key hints. |
+| [[file:lisp/modules/init-hydra.el][init-hydra.el]]           | Defines Hydra menus and the keys that work while each menu is active.                  |
+| [[file:lisp/modules/init-windows.el][init-windows.el]]         | Configures window layout history and commands for changing splits.                     |
+| [[file:lisp/modules/init-project.el][init-project.el]]        | Finds project files and recent files. |
+| [[file:lisp/modules/init-search.el][init-search.el]]          | Configures search history, Pinyin search and Wgrep. |
+| [[file:lisp/modules/init-git.el][init-git.el]]                | Configures Magit and the Git menu. |
+| [[file:lisp/modules/init-dired.el][init-dired.el]]            | Configures Dired and recent directories. |
+| [[file:lisp/modules/init-completing-read.el][init-completing-read.el]] | Configures how you filter, select, and export minibuffer candidates.                   |
+| [[file:lisp/modules/init-company.el][init-company.el]]         | Configures completion at point as you type in a buffer.                                |
 
 *** How modules work together
-Consider the recent-file list. =init-misc.el= defines =my-recentf=, which decides which files to offer and opens the one you choose. =init-leader.el= binds =, r r= to that command. =init-hydra.el= adds it to a menu. The command uses the same minibuffer interface as other commands, configured in =init-completing-read.el=.
+For example, =init-project.el= defines =my-recentf= and binds it to =, r r=. The command chooses which files to offer and opens the one you select. =init-hydra.el= adds the same command to the launcher. The minibuffer uses the completion interface from =init-completing-read.el=.
 
 This gives you a way to trace a feature through the repository. Use =C-h k= to find the command behind a key, then =C-h f= to read its documentation and follow the link to its definition. Search =lisp/= for the command name to find its other entry points.
 

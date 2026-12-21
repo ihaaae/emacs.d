@@ -27,12 +27,12 @@ For offline installation, download both archives on a computer with internet acc
 - Download [[https://github.com/redguardtoo/myelpa/archive/stable.zip]]
 - Extract the contents of the second archive into =~/myelpa/=.
 - Check that =~/myelpa/archive-contents= exists.
-- Uncomment the line containing "myelpa" in =lisp/init-elpa.el=.
+- Uncomment the line containing "myelpa" in =lisp/core/init-elpa.el=.
 - Start Emacs now!
 
 Now you are using local package repository =~/myelpa=.
 
-You can switch to online repositories like http://elpa.gnu.org or http://melpa.org by modifying =lisp/init-elpa.el=.
+You can switch to online repositories like http://elpa.gnu.org or http://melpa.org by modifying =lisp/core/init-elpa.el=.
 ** Install everything in one step (OPTIONAL)
 Download content of [[https://github.com/redguardtoo/my-emacs.d-snapshot]] into =~/.emacs.d=. That's it.
 
