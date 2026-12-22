@@ -27,9 +27,11 @@
 
 (defun my-mac-clipboard--read ()
   "Read plain text, never a cached kill or an image conversion."
-  (let ((text (gui-get-selection 'CLIPBOARD (if (eq window-system 'mac)
-                                               'NSStringPboardType
-                                             'UTF8_STRING))))
+  (let ((text (if (eq window-system 'mac)
+                  (gui-get-selection 'CLIPBOARD 'NSStringPboardType)
+                (or (gui-get-selection 'CLIPBOARD 'UTF8_STRING)
+                    (and (eq window-system 'pgtk)
+                         (gui-get-selection 'CLIPBOARD 'text/plain\;charset=utf-8))))))
     (unless (and (stringp text) (> (length text) 0))
       (user-error "Clipboard contains no text"))
     (substring-no-properties text)))

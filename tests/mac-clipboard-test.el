@@ -23,13 +23,26 @@
        (cl-letf (((symbol-function 'gui-get-selection)
                   (lambda (selection type)
                     (should (eq selection 'CLIPBOARD))
-                    (should (eq type (if (eq window-system 'mac) 'NSStringPboardType 'UTF8_STRING)))
+                    (should (memq type (pcase window-system
+                                         ('mac '(NSStringPboardType))
+                                         ('pgtk '(UTF8_STRING text/plain\;charset=utf-8))
+                                         (_ '(UTF8_STRING)))))
                     my-mac-test-clipboard))
                  ((symbol-function 'gui-set-selection)
                   (lambda (selection text)
                     (should (eq selection 'CLIPBOARD))
                     (setq my-mac-test-clipboard text))))
          ,@body))))
+
+(ert-deftest my-mac-paste-wayland-plain-text ()
+  (my-mac-test-with-text "abc" 'normal
+    (let ((window-system 'pgtk))
+      (cl-letf (((symbol-function 'gui-get-selection)
+                 (lambda (selection type)
+                   (and (eq selection 'CLIPBOARD)
+                        (eq type 'text/plain\;charset=utf-8) "行\n文"))))
+        (my-mac-paste)
+        (should (equal (buffer-string) "行\n文abc"))))))
 
 (ert-deftest my-mac-normal-paste-boundaries ()
   (my-mac-test-with-text "abc" 'normal
