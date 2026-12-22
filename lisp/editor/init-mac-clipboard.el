@@ -27,7 +27,9 @@
 
 (defun my-mac-clipboard--read ()
   "Read plain text, never a cached kill or an image conversion."
-  (let ((text (gui-get-selection 'CLIPBOARD 'NSStringPboardType)))
+  (let ((text (gui-get-selection 'CLIPBOARD (if (eq window-system 'mac)
+                                               'NSStringPboardType
+                                             'UTF8_STRING))))
     (unless (and (stringp text) (> (length text) 0))
       (user-error "Clipboard contains no text"))
     (substring-no-properties text)))
@@ -122,7 +124,7 @@ For RECTANGLE, edit each row and use the first row for point."
       (when (memq state '(visual normal)) (evil-adjust-cursor)))))
 
 (defun my-mac-copy ()
-  "Copy the selection to the Mac clipboard and kill ring."
+  "Copy the selection to the system clipboard and kill ring."
   (interactive)
   (my-mac-clipboard--run 'copy))
 

@@ -96,7 +96,7 @@
   (require-init 'init-evil)
   (require-init 'init-leader)
   (require-init 'init-undo)
-  (when (featurep 'mac)
+  (when (or (featurep 'mac) my-linux-p)
     (require-init 'init-macos))
   (require-init 'init-linum-mode)
   (require-init 'init-keyfreq t)

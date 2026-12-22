@@ -23,7 +23,7 @@
        (cl-letf (((symbol-function 'gui-get-selection)
                   (lambda (selection type)
                     (should (eq selection 'CLIPBOARD))
-                    (should (eq type 'NSStringPboardType))
+                    (should (eq type (if (eq window-system 'mac) 'NSStringPboardType 'UTF8_STRING)))
                     my-mac-test-clipboard))
                  ((symbol-function 'gui-set-selection)
                   (lambda (selection text)

@@ -21,6 +21,17 @@
                (progn (my-mac-keys-mode 1) ,@body)
              (my-mac-keys-mode (if was-enabled 1 -1))))))))
 
+(ert-deftest my-mac-cosmic-editing-keys ()
+  (skip-unless (eq system-type 'gnu/linux))
+  (my-mac-with-keys 'insert
+    (let (clip)
+      (cl-letf (((symbol-function 'gui-set-selection) (lambda (_ text) (setq clip text))))
+        (execute-kbd-macro (kbd "C-M-s-<right> C-M-s-S-<left> C-M-s-x"))
+        (should (equal clip "abc"))
+        (should (equal (buffer-string) "\nxyz"))
+        (execute-kbd-macro (kbd "C-M-s-a s-c"))
+        (should (equal clip "\nxyz"))))))
+
 (ert-deftest my-mac-shift-reverses-at-anchor ()
   (dolist (state '(normal insert emacs nil))
     (my-mac-with-keys state

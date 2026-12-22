@@ -1,4 +1,4 @@
-;;; init-macos.el --- Mac Port editing keys  -*- lexical-binding: t -*-
+;;; init-macos.el --- Mac editing keys on Mac Port and Linux  -*- lexical-binding: t -*-
 
 ;;; Code:
 
@@ -15,7 +15,9 @@
   (if (bound-and-true-p evil-local-mode) evil-state 'emacs))
 
 (defun my-mac--frame-p ()
-  (eq (window-system (selected-frame)) 'mac))
+  (let ((ws (window-system (selected-frame))))
+    (or (eq ws 'mac)
+        (and (eq system-type 'gnu/linux) (memq ws '(pgtk x))))))
 
 (defun my-mac--context-p ()
   (and my-mac-keys-mode (my-mac--frame-p)
@@ -240,7 +242,14 @@
       (bind (kbd "s-x") #'my-mac-cut)
       (bind (kbd "s-v") #'my-mac-paste)
       (bind (kbd "s-z") #'my-mac-undo)
-      (bind (kbd "s-Z") #'my-mac-undo))
+      (bind (kbd "s-Z") #'my-mac-undo)
+      ;; xremap adds Ctrl+Alt where COSMIC reserves the Super shortcut.
+      (when (eq system-type 'gnu/linux)
+        (bind (kbd "C-M-s-a") #'my-mac-select-all)
+        (bind (kbd "C-M-s-x") #'my-mac-cut)
+        (dolist (dir '(left right up down))
+          (dolist (mods '((control meta super) (control meta shift super)))
+            (bind (vector (event-convert-list (append mods (list dir)))) #'my-mac-move)))))
     `((my-mac-keys-mode . ,map))))
 
 (with-eval-after-load 'evil
@@ -248,7 +257,7 @@
     (evil-set-command-property cmd :keep-visual t)))
 
 (define-minor-mode my-mac-keys-mode
-  "Use Mac editing shortcuts on Mac Port frames only."
+  "Use Mac editing shortcuts on graphical Mac Port and Linux frames."
   :global t :group 'editing
   (if my-mac-keys-mode
       (progn
