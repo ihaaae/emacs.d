@@ -55,6 +55,7 @@
     acp ; required by agent-shell
     agent-shell
     apheleia ; format code using proper cli tools
+    boogie-friends ; provides dafny-mode, unavailable on MELPA Stable
     pos-tip
     kotlin-mode ; no package on stable.melpa.org
     racket-mode

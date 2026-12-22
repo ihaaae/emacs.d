@@ -94,6 +94,8 @@ Use a shell command for a one-off operation, such as sorting selected lines. Use
 
 For builds and tests, =M-x compile= runs the command in a directory and collects its output in a compilation buffer. When Emacs recognizes a diagnostic, you can jump from the message to the source location.
 
+With [[https://github.com/dafny-lang/dafny/releases][Dafny 4]] on your =PATH=, open a local =.dfy= file to see verification errors as you edit. Use =M-x flymake-show-buffer-diagnostics= to list them. Press =C-c C-c= to save and verify the file, or =C-c C-r= to save, verify and run it using Python 3. Running generates a =-py= directory next to the source file.
+
 If you regularly run a particular command after saving code, you can pair the command with a directory in =my-save-run-rules= in =~/.custom.el=. Saving a source file under that directory then triggers the command, subject to a minimum interval between runs. The rule list is empty by default.
 
 ** How the configuration is organized

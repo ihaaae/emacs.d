@@ -126,6 +126,7 @@
   (require-init 'init-science t)
   (require-init 'init-org t)
   (require-init 'init-python t)
+  (require-init 'init-dafny t)
   (require-init 'init-lisp t)
   (require-init 'init-cc-mode t)
   (require-init 'init-lua t)
