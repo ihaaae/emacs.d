@@ -25,6 +25,12 @@ If `my-company-select-by-number-p' is nil, this flag is ignored.")
 
 (with-eval-after-load 'company
 
+  ;; Leave Return to the buffer's usual newline command.
+  (define-key company-active-map (kbd "RET") nil)
+  (define-key company-active-map [return] nil)
+  (define-key company-active-map (kbd "TAB") #'company-complete-selection)
+  (define-key company-active-map [tab] #'company-complete-selection)
+
   ;; company changed the default key bindings, un-comment below code to restore original key bindings
   ;; @see https://github.com/company-mode/company-mode/wiki/Tips-%26-tricks/_compare/5ea840d^...5ea840d
 
